@@ -14,7 +14,39 @@ if len(matches) != 1:
 node_id = matches[0]
 
 # Collect only the edges that touch the selected gene.
-incident_edges = list(graph.in_edges(node_id)) + list(graph.out_edges(node_id))
+# Use an exact OmniPath label to filter the displayed edges.
+# Set this to None to show all immediate connections.
+# Press Enter without typing a label to show all immediate connections.
+wanted_label = input("OmniPath label (Enter for all): ").strip()
+if wanted_label == "":
+    wanted_label = None
+
+# Collect incoming and outgoing edges with their attributes.
+edges_with_data = (
+    list(graph.in_edges(node_id, data=True))
+    + list(graph.out_edges(node_id, data=True))
+)
+
+# Find every neighbour before applying the filter.
+neighbour_ids = set()
+
+for source, target, _ in edges_with_data:
+    neighbour_ids.add(source)
+    neighbour_ids.add(target)
+
+# The selected gene goes in the centre, so remove it from the outer ring.
+neighbour_ids.discard(node_id)
+
+# Sort the IDs so the neighbours appear in the same order on each run.
+positions = nx.circular_layout(sorted(neighbour_ids))
+positions[node_id] = (0, 0)
+
+
+# Keep the endpoint pair for each edge that matches the filter.
+incident_edges = []
+for source, target, attributes in edges_with_data:
+    if wanted_label is None or attributes.get("OmniPath") == wanted_label:
+        incident_edges.append((source, target))
 neighbourhood = graph.edge_subgraph(incident_edges).copy()
 neighbourhood.add_node(node_id, **graph.nodes[node_id])
 
@@ -30,7 +62,6 @@ for source, target, attributes in neighbourhood.edges(data=True):
         # Sorting gives both orientations of a pair the same order.
         plain_lines.add(tuple(sorted((source, target))))
 
-positions = nx.spring_layout(neighbourhood, seed=42)
 labels = {node: data["name"] for node, data in neighbourhood.nodes(data=True)}
 colours = ["#f4b942" if node == node_id else "#9fc5e8" for node in neighbourhood]
 
@@ -44,7 +75,13 @@ nx.draw_networkx_edges(
 nx.draw_networkx_edges(
     neighbourhood, positions, edgelist=list(plain_lines), arrows=False,
 )
-plt.title(f"Immediate neighbourhood of {gene_name}")
+# Include the active filter in the title so screenshots are easy to compare.
+filter_label = wanted_label if wanted_label is not None else "all relationships"
+plt.title(f"Immediate neighbourhood of {gene_name}\nOmniPath: {filter_label}")
+# Keep the same viewing area for every filter and leave space around the nodes.
+plt.xlim(-1.25, 1.25)
+plt.ylim(-1.25, 1.25)
+plt.gca().set_aspect("equal")
 plt.axis("off")
 plt.tight_layout()
 plt.show()
