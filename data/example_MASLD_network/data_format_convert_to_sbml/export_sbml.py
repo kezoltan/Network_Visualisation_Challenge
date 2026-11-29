@@ -4,6 +4,7 @@
 ## Edges are stored as custom annotations so their endpoints, labels and weights are retained
 
 from pathlib import Path
+import os
 import xml.etree.ElementTree as ET
 
 ## Install libSBML in the environment (python -m pip install python-libsbml)
@@ -70,8 +71,8 @@ def export_sbml(graph, output_path):
 ## This will run the full export when this script is exectued directly. 
 ## other scripts can import export_sbml() and supply their own graph and output path. 
 if __name__ == "__main__":
-    folder = Path(__file__).resolve().parent
-    graph = load_network("MASLD_directed_network.graphml")
+    folder = Path(__file__).resolve().parent.parent
+    graph = load_network(os.path.join(folder,"MASLD_directed_network.graphml"))
     output_path = folder / "MASLD_network.sbml"
 
     export_sbml(graph, output_path)

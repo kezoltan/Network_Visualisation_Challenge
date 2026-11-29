@@ -1,1 +1,4 @@
 venv/
+src/biological_network_visualisation.egg-info/
+data/example_MASLD_network/__pycache__
+data/example_MASLD_network/data_format_convert_to_sbml/__pycache__
