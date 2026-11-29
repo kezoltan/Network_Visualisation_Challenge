@@ -1,7 +1,7 @@
 import networkx as nx
 
-from compare_masld_subgraphs import build_membership_subgraph, join_subgraphs
-from load_network import find_gene_nodes, load_network
+from data.example_MASLD_network.inspect_network.compare_masld_subgraphs import build_membership_subgraph, join_subgraphs
+from example_MASLD_network.data_format_convert_to_sbml.load_network import find_gene_nodes, load_network
 
 
 def detect_communities(graph):

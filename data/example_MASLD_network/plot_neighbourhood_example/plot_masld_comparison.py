@@ -3,9 +3,9 @@ import networkx as nx
 from math import hypot
 from pathlib import Path
 from matplotlib.patches import Patch
-from detect_masld_communities import build_community_lookup, detect_communities
-from compare_masld_subgraphs import build_membership_subgraph, join_subgraphs
-from load_network import find_gene_nodes, load_network
+from data.example_MASLD_network.inspect_network.detect_masld_communities import build_community_lookup, detect_communities
+from data.example_MASLD_network.inspect_network.compare_masld_subgraphs import build_membership_subgraph, join_subgraphs
+from example_MASLD_network.data_format_convert_to_sbml.load_network import find_gene_nodes, load_network
 
 
 def count_distinct_neighbours(graph, node_id):

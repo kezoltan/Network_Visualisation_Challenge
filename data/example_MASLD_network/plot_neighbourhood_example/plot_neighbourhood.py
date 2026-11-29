@@ -1,7 +1,7 @@
 import matplotlib.pyplot as plt
 import networkx as nx
 
-from load_network import find_gene_nodes, load_network
+from example_MASLD_network.data_format_convert_to_sbml.load_network import find_gene_nodes, load_network
 
 
 graph = load_network("MASLD_directed_network.graphml")

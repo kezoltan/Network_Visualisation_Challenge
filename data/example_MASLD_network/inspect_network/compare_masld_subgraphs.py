@@ -1,5 +1,5 @@
 import networkx as nx
-from load_network import load_network
+from example_MASLD_network.data_format_convert_to_sbml.load_network import load_network
 
 
 def build_membership_subgraph(graph, membership_flag):

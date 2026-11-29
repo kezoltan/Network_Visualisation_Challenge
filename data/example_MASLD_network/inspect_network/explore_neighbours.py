@@ -1,4 +1,4 @@
-from load_network import find_gene_nodes, load_network
+from example_MASLD_network.data_format_convert_to_sbml.load_network import find_gene_nodes, load_network
 
 
 def show_neighbours(graph, gene_name):

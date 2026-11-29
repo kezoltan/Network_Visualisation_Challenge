@@ -1,6 +1,6 @@
 from pathlib import Path
 import networkx as nx
-from load_network import load_network
+from example_MASLD_network.data_format_convert_to_sbml.load_network import load_network
 
 graph = load_network("MASLD_directed_network.graphml")
 
