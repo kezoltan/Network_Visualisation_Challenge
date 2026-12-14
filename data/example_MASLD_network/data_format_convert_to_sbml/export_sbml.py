@@ -12,12 +12,19 @@ import libsbml
 from load_network import load_network
 
 
-def export_sbml(graph, output_path):
+def export_sbml(graph, output_path: Path):
     """
     Convert a NetworkX directed graph into an SBML Level 3 Version 2 document.
     - One SBML species per graph node.
     - One compartment ("Network") containing all species.
     - All edges stored inside a custom XML annotation block.
+
+    Parameters:
+    graph (Graph|DiGraph):  A NetworkX directed graph.
+    output_path (str): Path to write the resulting SMBL document.
+
+    Returns:
+    None
     """
 
     # Create SBML document and model
