@@ -6,9 +6,10 @@
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
-project = 'Biological-Network-Visualisation'
+project = 'Biological Network Visualisation Software'
 copyright = '2026, Katie Zoltan, Melina Bell, Carl Jones, Laura Davidson, Xiang Li, Ruby Croxton'
 author = 'Katie Zoltan, Melina Bell, Carl Jones, Laura Davidson, Xiang Li, Ruby Croxton'
+release = '0.1'
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
@@ -24,4 +25,4 @@ exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
 html_theme = 'alabaster'
-html_static_path = ['_static']
+# html_static_path = ['_static']
