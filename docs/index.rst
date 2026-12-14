@@ -8,7 +8,7 @@ Biological Network Visualisation: Documentation
 
 This is the documentation for the following GitHub repository:
 
-`Biological-Network-Visualisation <https://github.com/kezoltan/Network_Visualisation_Challenge>`
+`Biological-Network-Visualisation <https://github.com/kezoltan/Network_Visualisation_Challenge>`_
 
 This is open-source code designed for interactive biological network inspection
 and comparison, developed by ILESLA and ENAIBLE students at Oxford University, for Novo Nordisk.
