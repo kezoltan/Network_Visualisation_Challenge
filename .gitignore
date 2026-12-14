@@ -1,4 +1,19 @@
+# Python virtual environments
 venv/
+.venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+
+# Testing cache
 .pytest_cache/
-src/biological_network_visualisation.egg-info/
-data/example_MASLD_network/data_format_convert_to_sbml/__pycache__
+
+# Documentation build files
+docs/_build/
+
+# Packaging artefacts
+*.egg-info/
+build/
+dist/

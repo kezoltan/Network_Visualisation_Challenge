@@ -15,7 +15,7 @@ authors = [
 ]
 readme = "README.md"
 license-files = ["LICENSE"]
-dependencies = ["numpy", "matplotlib", "scipy", "pandas", "networkx"]
+dependencies = ["numpy", "matplotlib", "scipy", "pandas", "networkx", "python-libsbml"]
 
 [project.optional-dependencies]
 dev = [
