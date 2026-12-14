@@ -4,7 +4,7 @@
 
 def trivial_for_docs_test(a):
     """
-    A trivial function to test that documentation is publishing correctly -- delete
+    A trivial function to test that documentation is publishing correctly -- delete.
 
     Parameters
     ----------
