@@ -4,7 +4,7 @@
    contain the root `toctree` directive.
 
 Biological Network Visualisation: Documentation
-==============================================
+===============================================
 
 This is the documentation for the following GitHub repository:
 
@@ -23,6 +23,8 @@ Introduction
 .. toctree::
    :maxdepth: 2
    :caption: Contents:
+
+   api/file-management
 
    
 
