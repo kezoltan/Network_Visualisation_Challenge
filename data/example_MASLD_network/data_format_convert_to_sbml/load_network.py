@@ -7,6 +7,7 @@
 # 1 load_network.py
 # 2 MASLD_directed_network.graphml
 
+#from collections import Counter
 from collections import Counter
 from pathlib import Path
 
@@ -16,7 +17,7 @@ import networkx as nx
 ## Load the GraphML file and return the network as a NetworkX graph object
 def load_network(filename):
     ## read graphml file from the same folder as this script
-    folder = Path(__file__).resolve().parent
+    folder = Path(__file__).resolve().parent.parent
     return nx.read_graphml(folder / filename)
 
 ## Find the internal node IDs for an exact gene symbol
@@ -31,13 +32,33 @@ def find_gene_nodes(graph, gene_name):
 
 
 ## run the below checks when the script is run directly. 
-## other scripts can imprt the functions above
+## other scripts can import the functions above
 if __name__ == "__main__":
+    
     graph = load_network("MASLD_directed_network.graphml")
 ## basic over view (descriptive) of the network including directionality
     print("Nodes:", graph.number_of_nodes())
     print("Edges:", graph.number_of_edges())
     print("Directed:", graph.is_directed())
+
+    # Inspect all available node attributes
+    node_attributes = set()
+
+    for node, attributes in graph.nodes(data=True):
+        node_attributes.update(attributes.keys())
+
+    print("\nAvailable node attributes:")
+    for attribute in sorted(node_attributes):
+        print(attribute)
+
+    # Inspect all available edge attributes
+    edge_attributes = set()
+    for source, target, attributes in graph.edges(data=True):
+        edge_attributes.update(attributes.keys())
+
+    print("\nAvailable edge attributes:")
+    for attribute in sorted(edge_attributes):
+        print(attribute)
 
 
 ## look up two known genes in the network to check that the search uses the correct attribute.
@@ -54,7 +75,7 @@ if __name__ == "__main__":
     if len(il20ra_ids) == 1 and len(il20rb_ids) == 1:
         source_id = il20ra_ids[0]
         target_id = il20rb_ids[0]
-## Looks yp the edge in the stored source to target direction. For this par the path label "complex" is indicative that
+## Looks up the edge in the stored source to target direction. For this par the path label "complex" is indicative that
 ## shared complex membership. 
         print("IL20RA node attributes:", graph.nodes[source_id])
 
@@ -86,3 +107,7 @@ if __name__ == "__main__":
                 print(edge_attributes)
                 ## stop searching after the first match then move to the next label. 
                 break
+
+
+
+           
