@@ -1,4 +1,4 @@
-name: Lint the Existing Docstrings (only)
+name: Lint the docstrings (only)
 
 on:
   push:
