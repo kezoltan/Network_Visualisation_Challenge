@@ -1,4 +1,4 @@
-name: Check docstrings with linter
+name: Lint the Docstrings (only)
 
 on:
   push:
@@ -23,6 +23,6 @@ jobs:
         run: |
           python -m pip install .[dev]
 
-      - name: Check every public thing has a docstring
+      - name: Run the linter
         run: |
           ruff check --select D src/
