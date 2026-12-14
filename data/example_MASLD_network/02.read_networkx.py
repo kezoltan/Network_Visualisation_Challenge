@@ -17,3 +17,9 @@ print(G.number_of_edges())
 G = nx.read_graphml("MASLD_directed_network.graphml")
 print(G.number_of_nodes())
 print(G.number_of_edges())
+
+# Reference network（Added by Xiang, please delete it if it's not needed)
+
+G = nx.read_graphml("reference_network.graphml")
+print(G.number_of_nodes())
+print(G.number_of_edges())
