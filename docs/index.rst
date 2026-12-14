@@ -3,15 +3,26 @@
    You can adapt this file completely to your liking, but it should at least
    contain the root `toctree` directive.
 
-Biological-Network-Visualisation documentation
+Biological Network Visualisation: Documentation
 ==============================================
 
-Add your content using ``reStructuredText`` syntax. See the
-`reStructuredText <https://www.sphinx-doc.org/en/master/usage/restructuredtext/index.html>`_
-documentation for details.
+This is the documentation for the following GitHub repository:
 
+`Biological-Network-Visualisation <https://github.com/kezoltan/Network_Visualisation_Challenge>`
 
+This is open-source code designed for interactive biological network inspection
+and comparison, developed by ILESLA and ENAIBLE students at Oxford University, for Novo Nordisk.
+
+Introduction
+------------
+
+.. include:: ../README.md
+   :parser: myst_parser.sphinx_
+
+   
 .. toctree::
    :maxdepth: 2
    :caption: Contents:
+
+   
 
