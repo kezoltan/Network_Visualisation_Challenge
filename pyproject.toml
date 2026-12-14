@@ -26,6 +26,7 @@ dev = [
 ]
 docs = [
     "sphinx",
+    "myst-parser"
 ]
 
 [tool.ruff]
