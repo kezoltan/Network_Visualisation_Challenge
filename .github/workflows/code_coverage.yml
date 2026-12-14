@@ -32,7 +32,7 @@ jobs:
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: true
-          files: pbt_mlmc_coverage.xml
+          files: coverage.xml
 
       - name: Store coverage report as artifact
         uses: actions/upload-artifact@v7
