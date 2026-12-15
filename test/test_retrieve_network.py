@@ -8,7 +8,7 @@ import networkx as nx
 import numpy as np
 import pytest
 
-from src.file_manager.retrieve_network import (
+from file_manager.retrieve_and_validate_network import (
     clean_attribute,
     compare_networks,
     convert_to_graphml,
