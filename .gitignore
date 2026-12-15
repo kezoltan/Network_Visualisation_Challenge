@@ -2,6 +2,7 @@ venv/
 .pytest_cache/
 src/biological_network_visualisation.egg-info/
 data/example_MASLD_network/data_format_convert_to_sbml/__pycache__
+src/file_manager/igraph_construct_network.py
 
 # Python cache files
 __pycache__/
