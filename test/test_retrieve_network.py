@@ -8,11 +8,13 @@ import networkx as nx
 import numpy as np
 import pytest
 
-from file_manager.retrieve_and_validate_network import (
+from file_manager.igraph_construct_network import (
     clean_attribute,
+    reconstruct_network,
+)
+from file_manager.retrieve_and_validate_network import (
     compare_networks,
     convert_to_graphml,
-    reconstruct_network,
     retrieve_network,
     validate_graphml,
 )
