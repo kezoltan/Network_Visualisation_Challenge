@@ -111,7 +111,11 @@ def file_upload(file_path_list, loc=None):
 
     for f_path in file_path_list:
         f_type = Path(f_path).suffix.lower()
+        
+        #Unfinished!
+        
         if f_type == ".graphml":
+            continue
 
         shutil.copy(f_path, loc)
 
