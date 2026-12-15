@@ -13,6 +13,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import networkx as nx
+
 from file_manager.igraph_construct_network import load_rdata_network
 
 # Default numerical comparison rules. Missing-value marker fields are
