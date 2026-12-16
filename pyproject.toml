@@ -24,7 +24,8 @@ dependencies = [
     "scipy",
     "pandas",
     "networkx",
-    "rdata"
+    "rdata",
+    "python-libsbml"
 ]
 
 [project.optional-dependencies]
