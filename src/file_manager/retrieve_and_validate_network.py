@@ -1,6 +1,6 @@
 
 # December 2026
-# Author(s): CJ
+# Author(s): CJ, KZ
 
 # After conversion to a networkx readable format, supports biological network retrieval and validation 
 # Supported input format: RData (containing igraph obj), GraphML, GML, GEXF
@@ -13,6 +13,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import networkx as nx
+
 from file_manager.igraph_construct_network import load_rdata_network
 
 # Default numerical comparison rules. Missing-value marker fields are
@@ -25,39 +26,22 @@ ABSOLUTE_TOLERANCE = 1e-15
 # GENERAL NETWORK RETRIEVAL
 # ============================================================
 
-def retrieve_network(file_path, object_name=None):
-    """Retrieve a biological network from a supported file format.
+def retrieve_networkx_object(file_path):
+    """Create NetworkX object from supported file formats, after successful upload.
 
     Parameters
     ----------
     file_path : str or pathlib.Path
         Path to the input biological network file.
 
-    object_name : str, optional
-        Name of the igraph object when loading an RData file.
-        Must be None for other file formats.
-
     Returns
     -------
     networkx.Graph or networkx.DiGraph or networkx.MultiGraph or networkx.MultiDiGraph
         NetworkX representation of the input biological network.
 
-    Raises
-    ------
-    FileNotFoundError
-        If the supplied network file does not exist.
-
-    ValueError
-        If the supplied file format is unsupported or object_name is
-        supplied for a non-RData file.
-
     Notes
     -----
-    Reader errors propagate to the caller. Not every graph read from
-    GML or GEXF has GraphML-compatible metadata. Use trusted input files.
-    The input file extension determines which network reader
-    is used. Additional file formats can be incorporated by
-    extending the conditional statements in this function.
+    Retrieve files only 
     """
     file_path = Path(file_path)
 

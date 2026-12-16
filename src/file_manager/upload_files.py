@@ -4,11 +4,12 @@
 
 # File management helper functions for backend
 
-from pathlib import Path
-from fixed_parameters import user_input_loc
-from uuid import uuid4
 import shutil
-import networkx as nx
+from pathlib import Path
+from uuid import uuid4
+
+from src.fixed_parameters import user_input_loc, valid_extensions
+
 
 def create_session_directory(parent_loc=user_input_loc):
     """
@@ -30,11 +31,48 @@ def create_session_directory(parent_loc=user_input_loc):
 
     return session_loc
 
-def check_valid_file_type():
+def check_valid_file(f_path):
     """
-    
-    
+    Validate the file at location f_path.
+    Verify that the file extension supports an in-built NetworkX reader.
+
+    Parameters
+    ----------
+    f_path : Path or str
+        The location of a file to check.
+        This function will not verify the validity of this path.
+
+    Raises
+    ------
+    FileNotFoundError
+
+    IsADirectoryError
+
+    NotImplementedError
+
+    ValueError
+
+    Returns
+    -------
+    None
     """
+    # Define the accepted input formats that support networkx reading
+
+    if not f_path.exists():
+        raise FileNotFoundError(f"File location {f_path} does not exist; aborting.")
+
+    if f_path.is_dir():
+        raise IsADirectoryError(f"Location {f_path} is a directory; aborting.")
+    
+    f_type = Path(f_path).suffix.lower()
+    if f_type in [".rdata", ".rda"]:
+        raise NotImplementedError("iGraph object to networkx object construction not available."
+                                  "Please reach out to the repository managers for its inclusion in" \
+                                  "future versions.")
+    elif f_type not in valid_extensions:
+        raise ValueError(f"File at location {f_path} with extension {f_type} is not valid,"
+                         f"supply input file with compatible networkx reader; aborting.")
+
 
 def file_upload(file_path_list, loc=None):
     """
@@ -56,8 +94,6 @@ def file_upload(file_path_list, loc=None):
     Path
         Path to the session directory containing the newly uploaded files.
     """
-    valid_extensions = [".graphml"]
-    
     if not isinstance(file_path_list, list):
         raise TypeError("A list of file paths must be supplied.")
     
@@ -72,17 +108,7 @@ def file_upload(file_path_list, loc=None):
 
     for f_path in file_path_list:
         f_path = Path(f_path)
-        
-        if not f_path.exists():
-            raise FileNotFoundError(f"File location {f_path} does not exist; aborting.")
-        
-        if f_path.is_dir():
-            raise IsADirectoryError(f"Location {f_path} is a directory; aborting.")
-        
-        f_type = Path(f_path).suffix.lower()
-        if f_type not in valid_extensions:
-            raise ValueError(f"File at location {f_path} with extension {f_type} is not valid,"
-                             f"supply either .networkx (preferred) or .graphml file types; aborting.")
+        check_valid_file(f_path)
 
     # Check for duplicate filenames
 
@@ -110,19 +136,7 @@ def file_upload(file_path_list, loc=None):
     # Lastly, copy new files into the loc folder
 
     for f_path in file_path_list:
-        f_type = Path(f_path).suffix.lower()
-        
-        #Unfinished!
-        
-        if f_type == ".graphml":
-            continue
-
         shutil.copy(f_path, loc)
 
     return loc # The location of the successfully uploaded files
-
-def convert_graphml_to_networkx():
-    """
-    
-    """
 
