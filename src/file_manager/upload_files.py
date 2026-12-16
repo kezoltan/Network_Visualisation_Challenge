@@ -31,6 +31,22 @@ def create_session_directory(parent_loc=user_input_loc):
 
     return session_loc
 
+def get_file_extension(f_path):
+    """
+    Retrieve the extension of the file at f_path, standardised.
+
+    Parameters
+    ----------
+    f_path : str or Path
+
+    Returns
+    -------
+    str
+        File suffix, for example ".graphml".
+    """
+    f_path = Path(f_path)
+    return Path(f_path).suffix.lower()
+
 def check_valid_file(f_path):
     """
     Validate the file at location f_path.
@@ -57,14 +73,14 @@ def check_valid_file(f_path):
     None
     """
     # Define the accepted input formats that support networkx reading
-
+    f_path = Path(f_path)
     if not f_path.exists():
         raise FileNotFoundError(f"File location {f_path} does not exist; aborting.")
 
     if f_path.is_dir():
         raise IsADirectoryError(f"Location {f_path} is a directory; aborting.")
     
-    f_type = Path(f_path).suffix.lower()
+    f_type = get_file_extension(f_path)
     if f_type in [".rdata", ".rda"]:
         raise NotImplementedError("iGraph object to networkx object construction not available."
                                   "Please reach out to the repository managers for its inclusion in" \

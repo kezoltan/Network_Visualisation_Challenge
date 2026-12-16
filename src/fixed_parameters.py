@@ -10,4 +10,4 @@ user_input_loc = repo_root / "data" / "user_input"
 valid_extensions = {
         ".graphml": nx.read_graphml,
         ".gml": nx.read_gml,
-        ".gexf": nx.read_gexf}
+        ".gexf": nx.read_gexf} # Must be in file suffix format

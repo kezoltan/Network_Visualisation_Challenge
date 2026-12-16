@@ -5,6 +5,8 @@
 # Run a single, unique graph comparison session from this file
 # This should be the only file that a user need interact with
 
+from pathlib import Path
+
 from src.file_manager.retrieve_and_validate_network import retrieve_networkx_object
 from src.file_manager.upload_files import file_upload
 
@@ -15,11 +17,13 @@ if __name__ == "__main__":
     file_path_list = None # Set to a list of str if you want to avoid reuploading, otherwise leave
     session_dir = file_upload(file_path_list=file_path_list)
 
-    # Create the NetworkX object:
+    # Create the NetworkX objects:
 
-    for file in session_dir:
-        # Create the graphs 
-        # Maybe check for issues but we should be clear here - maybe could check for cleanup
+    graphs = [retrieve_networkx_object(file_path)
+        for file_path in Path(session_dir).iterdir()
+        if file_path.is_file()]
+    
+    # Maybe check for issues but we should be clear here - maybe could check for cleanup
         
 
 

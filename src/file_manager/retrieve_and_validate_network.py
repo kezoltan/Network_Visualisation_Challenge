@@ -14,7 +14,9 @@ from tempfile import TemporaryDirectory
 
 import networkx as nx
 
-from file_manager.igraph_construct_network import load_rdata_network
+from src.file_manager.upload_files import check_valid_file, get_file_extension
+from src.fixed_parameters import valid_extensions
+
 
 # Default numerical comparison rules. Missing-value marker fields are
 # supplied explicitly by the caller for each dataset.
@@ -38,38 +40,22 @@ def retrieve_networkx_object(file_path):
     -------
     networkx.Graph or networkx.DiGraph or networkx.MultiGraph or networkx.MultiDiGraph
         NetworkX representation of the input biological network.
-
-    Notes
-    -----
-    Retrieve files only 
     """
     file_path = Path(file_path)
+    check_valid_file(file_path)
 
-    # Check that the input file exists
-    if not file_path.is_file():
-        raise FileNotFoundError(f"Network file not found: {file_path}")
+    extn = get_file_extension(file_path)
+    networkx_reader = valid_extensions.get(extn)
 
-    # Identify the file extension
-    file_type = file_path.suffix.lower()
-    if object_name is not None and file_type not in (".rdata", ".rda"):
-        raise ValueError("object_name is only supported for RData files.")
-
-    # Select the appropriate network reader
-    if file_type in (".rdata", ".rda"):
-        return load_rdata_network(file_path, object_name=object_name)
-
-    elif file_type == ".graphml":
-        return nx.read_graphml(file_path, edge_key_type=str)
-
-    elif file_type == ".gml":
-        return nx.read_gml(file_path)
-
-    elif file_type == ".gexf":
-        return nx.read_gexf(file_path)
-
+    if callable(networkx_reader): # Check values of valid_extensions 
+        return networkx_reader(file_path)
+    
+    elif networkx_reader is None: 
+        raise KeyError(f"Extension key {extn} does not exist in valid_extensions."
+                       f"See src/fixed_paramters.")
     else:
-        raise ValueError(f"Unsupported network file format: {file_type}")
-
+        raise ValueError(f"Value for extension key {extn} in valid_extensions is not callable."
+                        f"See src/fixed_paramters.")
 
 # Shared validation helpers
 
