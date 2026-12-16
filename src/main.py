@@ -7,7 +7,7 @@
 
 from pathlib import Path
 
-from src.file_manager.retrieve_and_validate_network import retrieve_networkx_object
+from src.file_manager.graphml_manager.validate_graphml import retrieve_networkx_object
 from src.file_manager.upload_files import file_upload
 
 if __name__ == "__main__":
@@ -24,6 +24,10 @@ if __name__ == "__main__":
         if file_path.is_file()]
     
     # Maybe check for issues but we should be clear here - maybe could check for cleanup
+
+    
+
+    # Run the exporter pipeline as needed
         
 
 

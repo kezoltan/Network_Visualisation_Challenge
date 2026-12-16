@@ -5,7 +5,9 @@ from pathlib import Path
 import networkx as nx
 import pytest
 
-from src.file_manager.retrieve_network import convert_to_graphml, retrieve_network, validate_graphml
+from src.file_manager.get_networkx import retrieve_networkx_object as retrieve_network
+from src.file_manager.graphml_manager.to_graphml import convert_to_graphml
+from src.file_manager.graphml_manager.validate_graphml import validate_graphml
 
 
 @pytest.mark.parametrize(

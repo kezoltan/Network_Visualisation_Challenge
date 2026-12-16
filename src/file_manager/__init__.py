@@ -1,3 +1,3 @@
-from .networkx_to_sbml import *
-from .retrieve_and_validate_network import *
+from .sbml_manager.networkx_to_sbml import *
+from .graphml_manager.validate_graphml import *
 from .upload_files import *

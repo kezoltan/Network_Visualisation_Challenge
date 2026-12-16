@@ -5,14 +5,9 @@ from pathlib import Path
 import networkx as nx
 import pytest
 
-from src.file_manager.retrieve_network import (
-    clean_attribute,
-    compare_networks,
-    convert_to_graphml,
-    reconstruct_network,
-    retrieve_network,
-    validate_graphml,
-)
+from src.file_manager.get_networkx import retrieve_networkx_object as retrieve_network
+from src.file_manager.graphml_manager.to_graphml import convert_to_graphml
+from src.file_manager.graphml_manager.validate_graphml import validate_graphml
 
 MASLD_MISSING_FIELDS = {"KEGG", "ReconX", "HumanCyc", "Reactome", "OmniPath"}
 

@@ -1,32 +1,16 @@
 
 # December 2026
-# Author(s): CJ, KZ
+# Author(s): KZ
 
 # After conversion to a networkx readable format, supports biological network retrieval and validation 
-# Supported input format: RData (containing igraph obj), GraphML, GML, GEXF
+# Supported input format: GraphML, GML, GEXF (RData (containing igraph obj) removed)
 
-# Round-trip validation mandatory; comparison with independent GraphML obj optional 
 
-from collections import Counter, defaultdict
-from math import isclose, isfinite
 from pathlib import Path
-from tempfile import TemporaryDirectory
-
-import networkx as nx
 
 from src.file_manager.upload_files import check_valid_file, get_file_extension
 from src.fixed_parameters import valid_extensions
 
-
-# Default numerical comparison rules. Missing-value marker fields are
-# supplied explicitly by the caller for each dataset.
-
-RELATIVE_TOLERANCE = 1e-12
-ABSOLUTE_TOLERANCE = 1e-15
-
-# ============================================================
-# GENERAL NETWORK RETRIEVAL
-# ============================================================
 
 def retrieve_networkx_object(file_path):
     """Create NetworkX object from supported file formats, after successful upload.

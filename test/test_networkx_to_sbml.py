@@ -5,8 +5,8 @@ import xml.etree.ElementTree as ET
 import networkx as nx
 import pytest
 
-from src.file_manager.networkx_to_sbml import _annotate_tree, export_sbml
-from src.file_manager.validate_sbml import (
+from src.file_manager.sbml_manager.networkx_to_sbml import _annotate_tree, export_sbml
+from src.file_manager.sbml_manager.validate_sbml import (
     CORE,
     NS,
     check_sbml_compliance,

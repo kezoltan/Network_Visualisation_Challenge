@@ -1,4 +1,4 @@
-from src.file_manager.pipeline import run_pipeline
+from src.file_manager.export_files import run_pipeline
 
 # Define the original network file.
 source = "data/example_MASLD_network/MASLD_directed_network.graphml"

@@ -1,8 +1,12 @@
-"""Connect the network reader and the two existing exporters."""
+
+# December 2026
+# Author(s): CJ
+
+# Connect the network reader and the two existing exporters.
 
 from pathlib import Path
 
-from .networkx_to_sbml import export_sbml
+from .sbml_manager.networkx_to_sbml import export_sbml
 from .retrieve_network import convert_to_graphml, retrieve_network
 
 

@@ -1,9 +1,13 @@
-"""Validate and reconstruct annotation-based biological SBML networks.
 
-The exporter imports the namespace constants and the encoding and validation
-functions below. Keep the version-1 annotation layout compatible with it.
-These files represent graphs, not kinetic simulation models.
-"""
+# December 2026
+# Author(s): CJ
+
+# Validate and reconstruct annotation-based biological SBML networks.
+
+# The exporter imports the namespace constants and the encoding and validation
+#functions below. Keep the version-1 annotation layout compatible with it.
+# These files represent graphs, not kinetic simulation models.
+
 
 import json
 import math
