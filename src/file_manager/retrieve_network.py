@@ -1,259 +1,40 @@
-"""Read biological networks and export validated GraphML files.
+"""Read supported network files and export validated GraphML files.
 
-RData support is limited to the ten-component igraph representation used
-by the supplied example networks. Other formats use NetworkX readers.
+Only built-in NetworkX readers are used. RData support is deferred.
 """
 
-from math import isfinite
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import networkx as nx
-import numpy as np
 
 
-def clean_attribute(value):
-    """Convert an attribute into a GraphML-compatible Python value.
-
-    Parameters
-    ----------
-    value : object
-        Original attribute value extracted from the network.
-
-    Returns
-    -------
-    str or bool or int or float or None
-        GraphML-compatible Python value. Missing values are
-        returned as None.
-
-    Raises
-    ------
-    TypeError
-        If the attribute cannot be represented using a supported
-        GraphML data type.
-
-    Notes
-    -----
-    NumPy scalar values are converted into native Python types.
-    Missing values, including None, masked values and NaN,
-    are omitted from the reconstructed network.
-    """
-    # Identify missing values
-    if value is None or np.ma.is_masked(value):
-        return None
-
-    # Convert NumPy scalars into native Python types
-    if isinstance(value, np.generic):
-        value = value.item()
-
-    # Identify missing numerical values
-    if isinstance(value, float) and np.isnan(value):
-        return None
-
-    # Return GraphML-compatible values
-    if isinstance(value, (str, bool, int, float)):
-        return value
-
-    # Prevent unsupported attributes from being silently lost
-    raise TypeError(f"Unsupported attribute type: {type(value).__name__}")
-
-
-def reconstruct_network(network, attrs):
-    """Convert a deserialized R igraph object to a NetworkX multigraph.
-
-    Parameters
-    ----------
-    network : list
-        Ten-component igraph object returned by rdata. Entries 0 and 1
-        contain the node count and direction flag; entries 2 and 3 contain
-        zero-based endpoints; entry 8 contains graph, node and edge metadata.
-    attrs : dict
-        R class attributes supplied by the rdata constructor; not used here.
-
-    Returns
-    -------
-    networkx.MultiGraph or networkx.MultiDiGraph
-        Network with all nodes, parallel edges and supported metadata.
-        Node identifiers are n0, n1, etc.; edge keys are source edge indices.
-
-    Raises
-    ------
-    ValueError
-        If the igraph layout, counts, attribute lengths or endpoints are invalid.
-    TypeError
-        If metadata or the direction flag has an unsupported type.
-
-    Notes
-    -----
-    Missing attribute values are omitted, not replaced with zero or text.
-    Creating nodes first preserves isolated nodes. A multigraph preserves
-    multiple biological interactions between the same pair of nodes.
-    """
-    if not isinstance(network, list) or len(network) != 10:
-        raise ValueError("Unsupported R igraph structure.")
-    if np.shape(network[0]) != (1,) or np.shape(network[1]) != (1,):
-        raise ValueError("Invalid igraph node count or directionality.")
-    count = network[0][0]
-    if not isfinite(count) or count < 0 or count != int(count):
-        raise ValueError("Invalid igraph node count.")
-    count = int(count)
-    directed = network[1][0]
-    if not isinstance(directed, (bool, np.bool_)):
-        raise TypeError("Invalid igraph directionality flag.")
-    sources, targets = network[2], network[3]
-    if np.ndim(sources) != 1 or np.ndim(targets) != 1 or len(sources) != len(targets):
-        raise ValueError("Invalid edge endpoint arrays.")
-
-    metadata = network[8]
-    if not isinstance(metadata, list) or len(metadata) < 4:
-        raise ValueError("Unsupported igraph metadata structure.")
-    graph_attrs, node_attrs, edge_attrs = metadata[1:4]
-    # Empty attribute collections may be stored as R NULL or empty lists.
-    graph_attrs = _attribute_dict(graph_attrs)
-    node_attrs = _attribute_dict(node_attrs)
-    edge_attrs = _attribute_dict(edge_attrs)
-    for values in node_attrs.values():
-        if len(values) != count:
-            raise ValueError("Invalid node attribute length.")
-    for values in edge_attrs.values():
-        if len(values) != len(sources):
-            raise ValueError("Invalid edge attribute length.")
-
-    graph = nx.MultiDiGraph() if directed else nx.MultiGraph()
-    for field, value in graph_attrs.items():
-        if isinstance(value, np.ndarray) and value.size == 1:
-            value = value.reshape(-1)[0]
-        value = clean_attribute(value)
-        if value is not None:
-            graph.graph[str(field)] = value
-
-    for index in range(count):
-        graph.add_node(f"n{index}")
-        graph.nodes[f"n{index}"].update(_indexed_attributes(node_attrs, index))
-
-    for index, (source, target) in enumerate(zip(sources, targets, strict=True)):
-        if not (0 <= source < count and 0 <= target < count and source == int(source) and target == int(target)):
-            raise ValueError(f"Invalid endpoints for edge {index}.")
-        u, v = f"n{int(source)}", f"n{int(target)}"
-        graph.add_edge(u, v, key=index)
-        graph.edges[u, v, index].update(_indexed_attributes(edge_attrs, index))
-    return graph
-
-
-def _attribute_dict(attributes):
-    """Normalise an empty R metadata collection to a dictionary.
-
-    Parameters
-    ----------
-    attributes : dict or list or None
-        Metadata collection from rdata.
-
-    Returns
-    -------
-    dict
-        Original dictionary or an empty dictionary.
-
-    Raises
-    ------
-    TypeError
-        If the collection is neither a dictionary nor an empty list or None.
-    """
-    if attributes is None or (isinstance(attributes, list) and not attributes):
-        return {}
-    if not isinstance(attributes, dict):
-        raise TypeError("Unsupported metadata structure.")
-    return attributes
-
-
-def _indexed_attributes(attributes, index):
-    """Extract the metadata belonging to one node or edge.
-
-    Parameters
-    ----------
-    attributes : dict
-        Attribute names mapped to arrays of values.
-    index : int
-        Position of the node or edge in those arrays.
-
-    Returns
-    -------
-    dict
-        Named, non-missing scalar attributes for that position.
-    """
-    result = {}
-    for field, values in attributes.items():
-        value = clean_attribute(values[index])
-        if value is not None:
-            result[str(field)] = value
-    return result
-
-
-def load_rdata_network(file_path, object_name=None):
-    """Load an RData file using the custom igraph constructor.
+def retrieve_network(file_path):
+    """Read a GraphML, GML or GEXF file into NetworkX.
 
     Parameters
     ----------
     file_path : str or pathlib.Path
-        Input RData file.
-    object_name : str, optional
-        Network object name; required only when selection is ambiguous.
-
-    Returns
-    -------
-    networkx.MultiGraph or networkx.MultiDiGraph
-        Reconstructed network.
-
-    Raises
-    ------
-    ValueError
-        If the requested network is absent or automatic selection is ambiguous.
-    ImportError
-        If rdata is not installed.
-    """
-    import rdata
-
-    constructors = {**rdata.conversion.DEFAULT_CLASS_MAP, "igraph": reconstruct_network}
-    data = rdata.read_rda(Path(file_path), constructor_dict=constructors)
-    networks = {name: obj for name, obj in data.items() if isinstance(obj, nx.Graph)}
-    if object_name is not None:
-        if object_name not in networks:
-            raise ValueError(f"Network object not found: {object_name}")
-        return networks[object_name]
-    if len(networks) != 1:
-        raise ValueError(f"Expected one compatible network. Found: {list(networks)}")
-    return next(iter(networks.values()))
-
-
-def retrieve_network(file_path, object_name=None):
-    """Read a supported network into NetworkX.
-
-    Parameters
-    ----------
-    file_path : str or pathlib.Path
-        Trusted RData, GraphML, GML or GEXF input file.
-    object_name : str, optional
-        Name of an RData network; not applicable to other formats.
+        Location of the original network file.
 
     Returns
     -------
     networkx.Graph
-        NetworkX graph, including directed and multigraph subclasses.
+        Loaded network, including directed and multigraph variants.
 
     Raises
     ------
     FileNotFoundError
-        If the input does not exist.
+        If the input file does not exist.
     ValueError
-        If the format or object selection is unsupported.
+        If the file format is unsupported.
     """
     path = Path(file_path)
     if not path.is_file():
         raise FileNotFoundError(path)
+
+    # Use the existing NetworkX reader for the supplied file type.
     suffix = path.suffix.lower()
-    if suffix in (".rdata", ".rda"):
-        return load_rdata_network(path, object_name)
-    if object_name is not None:
-        raise ValueError("object_name is only supported for RData files.")
     if suffix == ".graphml":
         return nx.read_graphml(path, edge_key_type=str)
     if suffix == ".gml":
@@ -374,7 +155,7 @@ def validate_graphml(graph, file_path):
     }
 
 
-def convert_to_graphml(file_path, output_path, object_name=None, *, overwrite=False, verbose=True):
+def convert_to_graphml(file_path, output_path, *, overwrite=False, verbose=True):
     """Read a network, export GraphML and verify the exported graph.
 
     Parameters
@@ -383,8 +164,6 @@ def convert_to_graphml(file_path, output_path, object_name=None, *, overwrite=Fa
         Original network file; never overwritten by this function.
     output_path : str or pathlib.Path
         Destination with a .graphml extension.
-    object_name : str, optional
-        RData object name when selection is required.
     overwrite : bool, optional
         Allow replacement of an existing destination (default False).
     verbose : bool, optional
@@ -406,7 +185,7 @@ def convert_to_graphml(file_path, output_path, object_name=None, *, overwrite=Fa
     Notes
     -----
     Write and validate a temporary file before replacing the destination.
-    Independent comparison with R-generated references belongs in tests.
+    Independent comparisons with reference files belong in tests.
     Formats with unsupported GraphML metadata may be read but not exported.
     """
     source, output = Path(file_path), Path(output_path)
@@ -416,7 +195,7 @@ def convert_to_graphml(file_path, output_path, object_name=None, *, overwrite=Fa
         raise ValueError("Output must differ from input.")
     if output.exists() and not overwrite:
         raise FileExistsError(output)
-    graph = retrieve_network(source, object_name)
+    graph = retrieve_network(source)
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=output.parent) as folder:
         temporary = Path(folder) / "network.graphml"

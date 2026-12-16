@@ -6,7 +6,7 @@ from .networkx_to_sbml import export_sbml
 from .retrieve_network import convert_to_graphml, retrieve_network
 
 
-def run_pipeline(input_path, *, graphml_path=None, sbml_path=None, object_name=None):
+def run_pipeline(input_path, *, graphml_path=None, sbml_path=None):
     """Load a network once and export the requested file formats.
 
     Parameters
@@ -17,8 +17,6 @@ def run_pipeline(input_path, *, graphml_path=None, sbml_path=None, object_name=N
         GraphML destination. Omit to skip GraphML export.
     sbml_path : str or pathlib.Path, optional
         SBML destination (.sbml or .xml). Omit to skip SBML export.
-    object_name : str, optional
-        RData object name when more than one network is present.
 
     Returns
     -------
@@ -44,24 +42,36 @@ def run_pipeline(input_path, *, graphml_path=None, sbml_path=None, object_name=N
     source = Path(input_path)
     graphml = Path(graphml_path) if graphml_path is not None else None
     sbml = Path(sbml_path) if sbml_path is not None else None
+
     if graphml is None and sbml is None:
         raise ValueError("Choose at least one output format.")
+
     if graphml is not None and graphml.suffix.lower() != ".graphml":
         raise ValueError("GraphML output must end in .graphml.")
+
     if sbml is not None and sbml.suffix.lower() not in (".sbml", ".xml"):
         raise ValueError("SBML output must end in .sbml or .xml.")
+
     # Check both destinations before either exporter writes a file.
     outputs = [path for path in (graphml, sbml) if path is not None]
+
     if len({path.resolve() for path in [source, *outputs]}) != len(outputs) + 1:
         raise ValueError("Input and output paths must be distinct.")
+
     for path in outputs:
         if path.exists():
             raise FileExistsError(path)
 
     if graphml is not None:
-        graph = convert_to_graphml(source, graphml, object_name)
+        graph = convert_to_graphml(source, graphml)
     else:
-        graph = retrieve_network(source, object_name)
+        graph = retrieve_network(source)
+
     if sbml is not None:
         export_sbml(graph, sbml)
-    return {"graph": graph, "graphml_path": graphml, "sbml_path": sbml}
+
+    return {
+        "graph": graph,
+        "graphml_path": graphml,
+        "sbml_path": sbml,
+    }
