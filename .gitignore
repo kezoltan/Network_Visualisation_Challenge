@@ -14,6 +14,9 @@ __pycache__/
 # Testing and linting caches
 .pytest_cache/
 .ruff_cache/
+/results/node_list_filtered.graphml
+/results/node_neighbourhood_IL20RB_radius_4_both.graphml
+
 
 # Coverage reports
 .coverage
