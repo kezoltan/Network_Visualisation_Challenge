@@ -1,0 +1,67 @@
+<?xml version='1.0' encoding='utf-8'?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd">
+  <key id="d17" for="edge" attr.name="id" attr.type="string" />
+  <key id="d16" for="edge" attr.name="lapl_norm_weight" attr.type="double" />
+  <key id="d15" for="edge" attr.name="lapl_norm" attr.type="double" />
+  <key id="d14" for="edge" attr.name="weight" attr.type="double" />
+  <key id="d13" for="edge" attr.name="OmniPath" attr.type="string" />
+  <key id="d12" for="node" attr.name="name" attr.type="string" />
+  <key id="d11" for="node" attr.name="downstream" attr.type="boolean" />
+  <key id="d10" for="node" attr.name="downstream_diff_exp" attr.type="boolean" />
+  <key id="d9" for="node" attr.name="downstream_Ballooning" attr.type="boolean" />
+  <key id="d8" for="node" attr.name="downstream_Steatosis" attr.type="boolean" />
+  <key id="d7" for="node" attr.name="downstream_NAS" attr.type="boolean" />
+  <key id="d6" for="node" attr.name="downstream_Fibrosis" attr.type="boolean" />
+  <key id="d5" for="node" attr.name="upstream" attr.type="boolean" />
+  <key id="d4" for="node" attr.name="upstream_diff_exp" attr.type="boolean" />
+  <key id="d3" for="node" attr.name="upstream_Ballooning" attr.type="boolean" />
+  <key id="d2" for="node" attr.name="upstream_Steatosis" attr.type="boolean" />
+  <key id="d1" for="node" attr.name="upstream_NAS" attr.type="boolean" />
+  <key id="d0" for="node" attr.name="upstream_Fibrosis" attr.type="boolean" />
+  <graph edgedefault="directed">
+    <node id="n1">
+      <data key="d0">True</data>
+      <data key="d1">False</data>
+      <data key="d2">False</data>
+      <data key="d3">True</data>
+      <data key="d4">True</data>
+      <data key="d5">True</data>
+      <data key="d6">True</data>
+      <data key="d7">True</data>
+      <data key="d8">True</data>
+      <data key="d9">True</data>
+      <data key="d10">True</data>
+      <data key="d11">True</data>
+      <data key="d12">IL20RA</data>
+    </node>
+    <node id="n0">
+      <data key="d0">True</data>
+      <data key="d1">False</data>
+      <data key="d2">False</data>
+      <data key="d3">True</data>
+      <data key="d4">True</data>
+      <data key="d5">True</data>
+      <data key="d6">False</data>
+      <data key="d7">True</data>
+      <data key="d8">True</data>
+      <data key="d9">False</data>
+      <data key="d10">False</data>
+      <data key="d11">True</data>
+      <data key="d12">IL20RB</data>
+    </node>
+    <edge source="n1" target="n0">
+      <data key="d13">complex</data>
+      <data key="d14">0.805</data>
+      <data key="d15">0.4472135954999579</data>
+      <data key="d16">0.36000694437746616</data>
+      <data key="d17">75622</data>
+    </edge>
+    <edge source="n0" target="n1">
+      <data key="d13">complex</data>
+      <data key="d14">0.805</data>
+      <data key="d15">0.31622776601683794</data>
+      <data key="d16">0.25456335164355454</data>
+      <data key="d17">75624</data>
+    </edge>
+  </graph>
+</graphml>

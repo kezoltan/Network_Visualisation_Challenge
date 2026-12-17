@@ -1,0 +1,165 @@
+
+"""Validate node-name filtering on any NetworkX graph.
+
+The validation is independent of network filenames,
+biological entity types and dataset-specific values.
+
+The graph is supplied by the caller, allowing validation
+after loading through the existing project pipeline.
+"""
+
+import networkx as nx
+from src.file_manager.retrieve_network import retrieve_network
+
+from src.node_filter import (
+    find_nodes_by_name,
+    filter_by_node_names,
+    filter_node_neighbourhood,
+)
+
+
+def validate_name_filtering(graph, name_attribute="name"):
+    """Validate name-based filtering on a supplied NetworkX graph.
+
+    Selects an existing node name and checks node lookup,
+    list filtering, neighbourhood extraction and data
+    preservation against the original graph.
+
+    Parameters
+    ----------
+    graph : networkx.Graph
+        NetworkX graph supplied by the calling code.
+    name_attribute : str, optional
+        Node attribute containing names.
+        Defaults to 'name'.
+
+    Returns
+    -------
+    dict
+        Validation results for each integrity check.
+
+    Raises
+    ------
+    TypeError
+        If the input is not a NetworkX graph.
+    ValueError
+        If no usable node names are available.
+    """
+    if not isinstance(graph, nx.Graph):
+        raise TypeError("Expected a NetworkX graph.")
+
+    # Find available node names
+    named_nodes = [
+        (node_id, attributes[name_attribute])
+        for node_id, attributes in graph.nodes(data=True)
+        if isinstance(attributes.get(name_attribute), str)
+        and attributes[name_attribute].strip()
+    ]
+
+    if not named_nodes:
+        raise ValueError(
+            f"No usable node names under '{name_attribute}'."
+        )
+
+    # Select a name from the graph itself
+    selected_name = named_nodes[0][1]
+
+    # Independently identify matching nodes
+    expected_matches = {
+        node_id
+        for node_id, attributes in graph.nodes(data=True)
+        if isinstance(attributes.get(name_attribute), str)
+        and attributes[name_attribute].casefold()
+        == selected_name.strip().casefold()
+    }
+
+    # Check name lookup
+    matches = find_nodes_by_name(
+        graph,
+        selected_name,
+        name_attribute=name_attribute
+    )
+
+    lookup_valid = set(matches) == expected_matches
+
+    # Check filtering by name
+    selected_graph = filter_by_node_names(
+        graph,
+        [selected_name],
+        name_attribute=name_attribute
+    )
+
+    list_valid = nx.utils.graphs_equal(
+        selected_graph,
+        graph.subgraph(expected_matches).copy()
+    )
+
+    # Check neighbourhood filtering
+    filtered_graph = filter_node_neighbourhood(
+        graph,
+        selected_name,
+        radius=1,
+        name_attribute=name_attribute,
+        direction="both"
+    )
+
+    search_graph = (
+        graph.to_undirected(as_view=True)
+        if graph.is_directed()
+        else graph
+    )
+
+    expected_nodes = set()
+
+    for node_id in expected_matches:
+        expected_nodes.update(
+            nx.single_source_shortest_path_length(
+                search_graph,
+                node_id,
+                cutoff=1
+            )
+        )
+
+    neighbourhood_valid = (
+        set(filtered_graph.nodes) == expected_nodes
+    )
+
+    # Compare the complete filtered graph
+    expected_graph = graph.subgraph(expected_nodes).copy()
+
+    attributes_valid = nx.utils.graphs_equal(
+        filtered_graph,
+        expected_graph
+    )
+
+    return {
+        "Node lookup correct": lookup_valid,
+        "Name-list filtering correct": list_valid,
+        "Neighbourhood nodes correct": neighbourhood_valid,
+        "Node and edge attributes preserved": attributes_valid,
+        "Graph type preserved": type(filtered_graph) is type(graph),
+    }
+def test_name_filter_integration():
+    """Validate filtering on the prepared network.
+
+    Loads the GraphML network previously exported by
+    the team's conversion pipeline.
+
+    Returns
+    -------
+    None
+        Assertions confirm that all filtering integrity
+        checks pass.
+    """
+    graph = retrieve_network(
+        "results/demo_directed.graphml"
+    )
+
+    checks = validate_name_filtering(graph)
+
+    for name, passed in checks.items():
+        print(
+            f"{name}: {'PASS' if passed else 'FAIL'}"
+        )
+
+    assert all(checks.values()), checks
