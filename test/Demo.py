@@ -1,3 +1,5 @@
+"""Demonstrate converting a network to GraphML and SBML."""
+
 from src.file_manager.export_files import run_pipeline
 
 # Define the original network file.

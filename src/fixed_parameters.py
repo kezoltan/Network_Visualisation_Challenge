@@ -1,5 +1,5 @@
 
-# File for fixed file locations and parameters used across files
+"""Fixed file locations and parameters used across the project."""
 
 from pathlib import Path
 

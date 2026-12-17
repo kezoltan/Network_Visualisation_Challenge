@@ -1,4 +1,9 @@
 
+"""Run a single, unique graph comparison session.
+
+This should be the only file that a user needs to interact with.
+"""
+
 # December 2026
 # Author(s): KZ, CJ, MB, LD, RC, XL
 

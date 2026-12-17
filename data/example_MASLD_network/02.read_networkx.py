@@ -1,8 +1,8 @@
 
-# Date: November 2026
-# Author: Katie Zoltan
+"""Code to convert .RData files into Python Networkx objects.
 
-# Code to convert .RData files into Python Networkx objects 
+Author: Katie Zoltan
+"""
 
 import networkx as nx
 

@@ -51,6 +51,7 @@ def get_file_extension(f_path):
 def check_valid_file(f_path):
     """
     Validate the file at location f_path.
+
     Verify that the file extension supports an in-built NetworkX reader.
 
     Parameters
@@ -94,6 +95,7 @@ def check_valid_file(f_path):
 def file_upload(file_path_list, loc=None):
     """
     Validate files specified at locations in file_path_list and save them,
+
     either to loc if specified or otherwise a new session directory is created.
     
     If files are accepted, convert them to networkx format.

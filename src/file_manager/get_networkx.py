@@ -1,6 +1,7 @@
 
 """
-After conversion to a networkx readable format, supports biological network retrieval and validation. 
+After conversion to a networkx readable format, supports biological network retrieval and validation.
+
 Supported input format: GraphML, GML, GEXF (RData (containing igraph obj) removed).
 
 Author(s): KZ
