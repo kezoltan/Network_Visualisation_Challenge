@@ -1,6 +1,7 @@
 """Demonstrate converting a network to GraphML and SBML."""
 
 from src.file_manager.export_files import run_pipeline
+from src.main import valid_extensions
 
 # Define the original network file.
 source = "data/example_MASLD_network/MASLD_directed_network.graphml"
@@ -8,6 +9,7 @@ source = "data/example_MASLD_network/MASLD_directed_network.graphml"
 # Run the conversion pipeline.
 result = run_pipeline(
     source,
+    valid_extensions=valid_extensions,
     graphml_path="results/demo_directed.graphml",
     sbml_path="results/demo_directed.sbml",
 )

@@ -11,16 +11,18 @@ Author(s): KZ
 from pathlib import Path
 
 from src.file_manager.upload_files import check_valid_file, get_file_extension
-from src.fixed_parameters import valid_extensions
 
 
-def retrieve_networkx_object(file_path):
+def retrieve_networkx_object(file_path, valid_extensions):
     """Create NetworkX object from supported file formats, after successful upload.
 
     Parameters
     ----------
     file_path : str or pathlib.Path
         Path to the input biological network file.
+    valid_extensions : dict
+        Keys are the graph file type suffixes that are accepted for upload.
+        Values are the corresponding networkx reader functions. 
 
     Returns
     -------

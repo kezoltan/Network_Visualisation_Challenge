@@ -8,9 +8,9 @@ import pytest
 from src.file_manager.get_networkx import retrieve_networkx_object as retrieve_network
 from src.file_manager.graphml_manager.to_graphml import convert_to_graphml
 from src.file_manager.graphml_manager.validate_graphml import validate_graphml
+from src.main import valid_extensions as VALID_EXTENSIONS
 
 MASLD_MISSING_FIELDS = {"KEGG", "ReconX", "HumanCyc", "Reactome", "OmniPath"}
-
 
 @pytest.mark.parametrize("graph_type", [nx.Graph, nx.DiGraph, nx.MultiGraph, nx.MultiDiGraph])
 def test_graphml_conversion(tmp_path, graph_type):
@@ -52,16 +52,16 @@ def test_invalid_inputs(tmp_path):
         Temporary input directory.
     """
     with pytest.raises(FileNotFoundError):
-        retrieve_network(tmp_path / "missing.graphml")
+        retrieve_network(tmp_path / "missing.graphml", VALID_EXTENSIONS)
     source = tmp_path / "input.csv"
     source.touch()
     with pytest.raises(ValueError, match="not valid"):
-        retrieve_network(source)
+        retrieve_network(source, VALID_EXTENSIONS)
 
     source = tmp_path / "input.RData"
     source.touch()
     with pytest.raises(NotImplementedError, match="iGraph object"):
-        retrieve_network(source)
+        retrieve_network(source, VALID_EXTENSIONS)
 
 
 def test_output_protection(tmp_path):

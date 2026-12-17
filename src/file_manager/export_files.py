@@ -8,12 +8,12 @@ Author(s): CJ
 from pathlib import Path
 
 from src.file_manager.get_networkx import retrieve_networkx_object as retrieve_network
-from src.file_manager.graphml_manager import convert_to_graphml
+from src.file_manager.graphml_manager.to_graphml import convert_to_graphml
 
 from .sbml_manager.networkx_to_sbml import export_sbml
 
 
-def run_pipeline(input_path, *, graphml_path=None, sbml_path=None):
+def run_pipeline(input_path, *, valid_extensions, graphml_path=None, sbml_path=None):
     """Load a network once and export the requested file formats.
 
     Parameters
@@ -24,6 +24,7 @@ def run_pipeline(input_path, *, graphml_path=None, sbml_path=None):
         GraphML destination. Omit to skip GraphML export.
     sbml_path : str or pathlib.Path, optional
         SBML destination (.sbml or .xml). Omit to skip SBML export.
+    
 
     Returns
     -------
@@ -72,7 +73,7 @@ def run_pipeline(input_path, *, graphml_path=None, sbml_path=None):
     if graphml is not None:
         graph = convert_to_graphml(source, graphml)
     else:
-        graph = retrieve_network(source)
+        graph = retrieve_network(source, valid_extensions)
 
     if sbml is not None:
         export_sbml(graph, sbml)
