@@ -12,8 +12,19 @@ This should be the only file that a user needs to interact with.
 
 from pathlib import Path
 
+import networkx as nx
+
 from src.file_manager.graphml_manager.validate_graphml import retrieve_networkx_object
 from src.file_manager.upload_files import file_upload
+
+repo_root = Path(__file__).resolve().parent.parent
+user_input_loc = repo_root / "data" / "user_input"
+
+valid_extensions = {
+        ".graphml": nx.read_graphml,
+        ".gml": nx.read_gml,
+        ".gexf": nx.read_gexf} # Must be in file suffix format
+
 
 if __name__ == "__main__":
 

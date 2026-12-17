@@ -9,16 +9,14 @@ import shutil
 from pathlib import Path
 from uuid import uuid4
 
-from src.fixed_parameters import user_input_loc, valid_extensions
 
-
-def create_session_directory(parent_loc=user_input_loc):
+def create_session_directory(parent_loc):
     """
     Create a unique directory for a network comparison session.
 
     Parameters
     ----------
-    loc : str or Path, optional
+    parent_loc : str or Path
         Parent directory in which to create the session directory.
 
     Returns
@@ -48,7 +46,7 @@ def get_file_extension(f_path):
     f_path = Path(f_path)
     return Path(f_path).suffix.lower()
 
-def check_valid_file(f_path):
+def check_valid_file(f_path, valid_extensions):
     """
     Validate the file at location f_path.
 
@@ -59,6 +57,9 @@ def check_valid_file(f_path):
     f_path : Path or str
         The location of a file to check.
         This function will not verify the validity of this path.
+    valid_extensions : dict
+        Keys are the graph file type suffixes that are accepted for upload.
+        Values are the corresponding networkx reader functions. 
 
     Raises
     ------
@@ -92,7 +93,7 @@ def check_valid_file(f_path):
                          f"supply input file with compatible networkx reader; aborting.")
 
 
-def file_upload(file_path_list, loc=None):
+def file_upload(file_path_list, parent_loc, valid_extensions, loc=None):
     """
     Validate files specified at locations in file_path_list and save them.
     
@@ -103,6 +104,11 @@ def file_upload(file_path_list, loc=None):
     ----------
     file_path_list : list of str
         List of string paths to network files on the local machine.
+    parent_loc : str or Path
+        Parent directory in which to create a session directory.
+    valid_extensions : dict
+        Keys are the graph file type suffixes that are accepted for upload.
+        Values are the corresponding networkx reader functions.     
     loc : str, optional
         Path to an existing session directory. If None, a new
         session directory is created.
@@ -126,7 +132,7 @@ def file_upload(file_path_list, loc=None):
 
     for f_path in file_path_list:
         f_path = Path(f_path)
-        check_valid_file(f_path)
+        check_valid_file(f_path, valid_extensions)
 
     # Check for duplicate filenames
 
@@ -138,7 +144,7 @@ def file_upload(file_path_list, loc=None):
     # Create a new session for this user run and check it
 
     if loc is None:
-        loc = create_session_directory()
+        loc = create_session_directory(parent_loc)
     else:
         loc = Path(loc).resolve()
         if not loc.exists():

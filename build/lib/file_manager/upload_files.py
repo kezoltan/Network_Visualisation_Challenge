@@ -9,7 +9,7 @@ import shutil
 from pathlib import Path
 from uuid import uuid4
 
-from src.fixed_parameters import user_input_loc, valid_extensions
+from src.main import user_input_loc, valid_extensions
 
 
 def create_session_directory(parent_loc=user_input_loc):
