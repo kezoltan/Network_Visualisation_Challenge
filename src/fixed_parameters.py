@@ -1,8 +1,9 @@
 
 # File for fixed file locations and parameters used across files
 
-import networkx as nx
 from pathlib import Path
+
+import networkx as nx
 
 repo_root = Path(__file__).resolve().parent.parent
 user_input_loc = repo_root / "data" / "user_input"

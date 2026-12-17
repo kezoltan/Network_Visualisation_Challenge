@@ -6,8 +6,10 @@
 
 from pathlib import Path
 
+from src.file_manager.get_networkx import retrieve_networkx_object as retrieve_network
+from src.file_manager.graphml_manager import convert_to_graphml
+
 from .sbml_manager.networkx_to_sbml import export_sbml
-from .retrieve_network import convert_to_graphml, retrieve_network
 
 
 def run_pipeline(input_path, *, graphml_path=None, sbml_path=None):
