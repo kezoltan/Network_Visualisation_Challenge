@@ -1,5 +1,6 @@
+
 [build-system]
-requires = ["setuptools", "wheel"] # setuptools and wheel are necessary for the build
+requires = ["setuptools", "wheel"]
 
 [project]
 name = "biological-network-visualisation"
@@ -13,9 +14,19 @@ authors = [
     {name = "Ruby Croxton", email = "ruby.croxton@univ.ox.ac.uk"},
     {name = "Xiang Li", email = "xiang.li@linacre.ox.ac.uk"}
 ]
+
 readme = "README.md"
 license-files = ["LICENSE"]
-dependencies = ["numpy", "matplotlib", "scipy", "pandas", "networkx"]
+
+dependencies = [
+    "numpy",
+    "matplotlib",
+    "scipy",
+    "pandas",
+    "networkx",
+    "rdata",
+    "python-libsbml"
+]
 
 [project.optional-dependencies]
 dev = [
