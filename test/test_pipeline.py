@@ -80,11 +80,15 @@ def test_invalid_inputs(tmp_path):
     """
     with pytest.raises(FileNotFoundError):
         retrieve_network(tmp_path / "missing.graphml")
-    for suffix in ("csv", "RData"):
-        source = tmp_path / f"input.{suffix}"
-        source.touch()
-        with pytest.raises(ValueError, match="Unsupported network file format"):
-            retrieve_network(source)
+    source = tmp_path / "input.csv"
+    source.touch()
+    with pytest.raises(ValueError, match="not valid"):
+        retrieve_network(source)
+
+    source = tmp_path / "input.RData"
+    source.touch()
+    with pytest.raises(NotImplementedError, match="iGraph object"):
+        retrieve_network(source)
 
 
 def test_output_protection(tmp_path):
