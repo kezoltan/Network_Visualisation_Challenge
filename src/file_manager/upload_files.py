@@ -112,7 +112,6 @@ def file_upload(file_path_list, loc=None):
     Path
         Path to the session directory containing the newly uploaded files.
     """
-
     if not isinstance(file_path_list, list):
         raise TypeError("A list of file paths must be supplied.")
     
