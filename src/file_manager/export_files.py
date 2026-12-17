@@ -1,8 +1,9 @@
 
-# December 2026
-# Author(s): CJ
+"""
+Connect the network reader and the two existing exporters.
 
-# Connect the network reader and the two existing exporters.
+Author(s): CJ
+"""
 
 from pathlib import Path
 

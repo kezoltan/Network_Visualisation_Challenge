@@ -1,8 +1,9 @@
 
-# December 2026
-# Author(s): CJ
+"""
+Validation functions for GraphML export.
 
-# Validation functions for GraphML export
+Author(s): CJ
+"""
 
 import networkx as nx
 

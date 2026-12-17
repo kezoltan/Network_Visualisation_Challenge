@@ -1,8 +1,9 @@
 
-# December 2026
-# Author(s): KZ, CJ
+"""
+File management helper functions for backend.
 
-# File management helper functions for backend
+Author(s): KZ, CJ
+"""
 
 import shutil
 from pathlib import Path

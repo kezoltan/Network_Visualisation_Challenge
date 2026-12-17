@@ -1,8 +1,9 @@
 
-# December 2026
-# Author(s): CJ
+"""
+Export a NetworkX biological graph as annotation-based SBML L3V2.
 
-# Export a NetworkX biological graph as annotation-based SBML L3V2.
+Author(s): CJ
+"""
 
 import re
 import xml.etree.ElementTree as ET

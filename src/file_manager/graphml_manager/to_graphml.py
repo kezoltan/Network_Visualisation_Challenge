@@ -1,11 +1,11 @@
 
-# December 2026
-# Author(s): CJ
+"""After conversion to a networkx readable format, supports biological network retrieval and validation.
 
-# After conversion to a networkx readable format, supports biological network retrieval and validation 
-# Supported input format: RData (containing igraph obj), GraphML, GML, GEXF
+Supported input format: RData (containing igraph obj), GraphML, GML, GEXF.
+Round-trip validation mandatory; comparison with independent GraphML obj optional.
 
-# Round-trip validation mandatory; comparison with independent GraphML obj optional 
+Author(s): CJ
+"""
 
 from pathlib import Path
 from tempfile import TemporaryDirectory
