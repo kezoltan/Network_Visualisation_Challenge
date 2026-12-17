@@ -54,3 +54,4 @@ pythonpath = ["."]
 
 [tool.coverage.run]
 source = ["src"]
+omit = ["src/file_parameters.py", "src/main.py", "*/__init__.py"]
