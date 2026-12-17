@@ -25,4 +25,4 @@ jobs:
 
       - name: Run the linter
         run: |
-          ruff check --select D --ignore D100 src/ 
+          ruff check --select D src/

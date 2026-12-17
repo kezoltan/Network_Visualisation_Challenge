@@ -1,5 +1,10 @@
 
-A user would upload their network data in a **networkx** file format under ["data/user_input"](./user_input/).
+After creating a new session, upload biological network files in one of the following file formats:
+
+- NetworkX (preferred)
+- GraphML
+
+**Do not keep any other files in this folder or its subfolders** as they are likely to get cleaned up and deleted.
 
 These files should be read using the conversion files in [src/read_and_convert_data](Network_Visualisation_Challenge/src/read_and_convert_data) and then deleted once they have been read (to ensure the program can be rerun without duplicating inputs).
 
