@@ -12,33 +12,6 @@ from src.file_manager.graphml_manager.validate_graphml import validate_graphml
 MASLD_MISSING_FIELDS = {"KEGG", "ReconX", "HumanCyc", "Reactome", "OmniPath"}
 
 
-@pytest.fixture(params=[True, False], ids=["directed", "undirected"])
-def sample_igraph(request):
-    """Build a small synthetic object resembling the observed R igraph layout.
-
-    Parameters
-    ----------
-    tmp_path : pathlib.Path
-        Temporary input directory.
-    suffix : str
-        Supported file extension.
-    writer : callable
-        NetworkX writer used to create the input.
-    """
-    graph = nx.DiGraph()
-    graph.add_node("A", name="IL20RA")
-    graph.add_edge("A", "B", weight=1.5)
-    graph.add_node("C")
-    source = tmp_path / f"input.{suffix}"
-    writer(graph, source)
-    loaded = retrieve_network(source)
-    assert loaded.is_directed()
-    assert set(loaded) == {"A", "B", "C"}
-    assert loaded.nodes["A"]["name"] == "IL20RA"
-    assert loaded.edges["A", "B"]["weight"] == 1.5
-    assert loaded.number_of_edges() == 1
-
-
 @pytest.mark.parametrize("graph_type", [nx.Graph, nx.DiGraph, nx.MultiGraph, nx.MultiDiGraph])
 def test_graphml_conversion(tmp_path, graph_type):
     """Preserve direction, parallel edges, isolated nodes and metadata.
