@@ -1,55 +1,77 @@
+"""Run network analysis on the saved MASLD demo subgraph."""
 
-"""Run a single, unique graph comparison session.
-
-This should be the only file that a user needs to interact with.
-"""
-
-# December 2026
-# Author(s): KZ, CJ, MB, LD, RC, XL
-
-# Run a single, unique graph comparison session from this file
-# This should be the only file that a user need interact with
-
+import sys
 from pathlib import Path
 
 import networkx as nx
 
 from src.file_manager.get_networkx import retrieve_networkx_object
-from src.file_manager.upload_files import file_upload
+from src.file_manager.upload_files import create_results_folder, file_upload
+from src.network_analysis.community_algorithms import communities
+from src.network_analysis.compute_metrics import centrality, clustering
+from src.network_analysis.shortest_paths import shortest_paths
+from src.network_analysis.visualise import (
+    plot_centrality_comparison,
+    plot_community_methods,
+    plot_multiple_paths,
+    plot_node_metric_panels,
+)
 
-repo_root = Path(__file__).resolve().parent.parent
-user_input_loc = repo_root / "data" / "user_input"
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
-valid_extensions = {
-        ".graphml": nx.read_graphml,
-        ".gml": nx.read_gml,
-        ".gexf": nx.read_gexf} # Must be in file suffix format
-
+INPUT_FILE = REPO_ROOT / "data/example_MASLD_network/MASLD_directed_demo_subgraph.graphml"
+UPLOAD_PARENT = REPO_ROOT / "data/user_input"
+VALID_EXTENSIONS = {".graphml": nx.read_graphml, ".gml": nx.read_gml, ".gexf": nx.read_gexf,}
 
 if __name__ == "__main__":
+    session_dir = file_upload(file_path_list=[INPUT_FILE], parent_loc=UPLOAD_PARENT, valid_extensions=VALID_EXTENSIONS)
 
-    # Start a new session and upload files:
+    results_dir = create_results_folder(session_dir)
+    graph_file = next(path for path in session_dir.iterdir() if path.is_file())
+    graph = retrieve_networkx_object(graph_file, VALID_EXTENSIONS)
 
-    file_path_list = None # Set to a list of str if you want to avoid reuploading, otherwise leave
-    session_dir = file_upload(file_path_list=file_path_list, parent_loc=user_input_loc, valid_extensions=valid_extensions)
+    pagerank = centrality(graph, metric="pagerank", alpha=0.85)
+    centrality_results = {"Total degree centrality (in + out)": centrality(graph, metric="degree"), "Betweenness centrality": centrality(graph, metric="betweenness", weight="weight"), "PageRank": pagerank}
+    undirected_graph = graph.to_undirected()
+    clustering_results = {"Local clustering coefficient": clustering(undirected_graph, metric="local"),
+                    "Weighted clustering coefficient": clustering(undirected_graph, metric="weighted", weight="weight"),
+                    "Square clustering coefficient": clustering(undirected_graph, metric="square")}
 
-    # Create the NetworkX objects:
+    community_results = {"Louvain resolution 0.5": communities(graph, method="louvain", weight="weight", resolution=0.5, seed=7),
+        "Louvain resolution 3.0": communities(graph, method="louvain", weight="weight", resolution=3.0, seed=7),
+        "Greedy modularity": communities(graph, method="greedy", weight="weight")}
 
-    graphs = [retrieve_networkx_object(file_path, valid_extensions)
-        for file_path in Path(session_dir).iterdir()
-        if file_path.is_file()]
-    
-    # Maybe check for issues but we should be clear here - maybe could check for cleanup
+    # Find two directed shortest paths whose endpoint pairs do not overlap.
+    pairs = []
+    used_nodes = set()
+    for source in graph:
+        for target in graph:
+            pair = (source, target)
+            if source != target and not used_nodes.intersection(pair) and nx.has_path(graph, source, target):
+                pairs.append(pair)
+                used_nodes.update(pair)
+                break
+        if len(pairs) == 2:
+            break
+    if len(pairs) != 2:
+        raise ValueError("Could not find two endpoint-disjoint directed paths in the input graph")
+    paths = {}
+    for source, target in pairs:
+        result = shortest_paths(graph, pairs=[(source, target)], weight="weight")[(source, target)]
+        label = f"{graph.nodes[source].get('name', source)} → {graph.nodes[target].get('name', target)}"
+        paths[label] = result["paths"][0]["nodes"]
 
-    
+    plot_community_methods(graph, community_results, results_dir / "community_comparison.png", labels=True)
+    plot_centrality_comparison(graph, centrality_results, results_dir / "centrality_comparison.png", labels=True)
+    plot_node_metric_panels(undirected_graph, clustering_results, results_dir / "clustering_comparison.png", figure_title="Clustering coefficients on the MASLD subgraph",labels=True)
+    plot_multiple_paths(graph, paths, results_dir / "shortest_paths.png", labels=True)
 
-    # Run the exporter pipeline as needed
-        
-
-
-
-
-
-
-
-
+    summary = (
+        f"Network: {graph.number_of_nodes()} nodes, {graph.number_of_edges()} edges; "
+        f"{nx.number_weakly_connected_components(graph)} weak component(s).\n"
+        f"Results: {results_dir}\n"
+        "Figures: community comparison, centrality comparison, clustering comparison, shortest paths."
+    )
+    print(summary)

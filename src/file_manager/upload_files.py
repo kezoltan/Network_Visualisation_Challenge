@@ -25,7 +25,9 @@ def create_session_directory(parent_loc):
         Path to the newly created session directory.
     """
     # Create a unique subfolder in the input directory for data upload
-    session_loc = Path(parent_loc) / str(uuid4())
+    session_id = str(uuid4())
+    
+    session_loc = Path(parent_loc) / session_id
     session_loc.mkdir(parents=True, exist_ok=False)
 
     return session_loc
@@ -91,6 +93,44 @@ def check_valid_file(f_path, valid_extensions):
     elif f_type not in valid_extensions:
         raise ValueError(f"File at location {f_path} with extension {f_type} is not valid,"
                          f"supply input file with compatible networkx reader; aborting.")
+
+def create_results_folder(upload_location, results_parent=None):
+    """Create a matching results subfolder for an uploaded session.
+
+    The final path component of ``upload_location`` is used as the session
+    name, so files from one upload session can be kept together under
+    ``results/``. By default, ``results/`` is located at the repository root.
+
+    Parameters
+    ----------
+    upload_location : str or Path
+        Existing upload session directory (or a path within that directory).
+    results_parent : str or Path, optional
+        Parent directory for result sessions. Defaults to the repository's
+        ``results`` directory.
+
+    Returns
+    -------
+    Path
+        The created or existing results directory for this upload session.
+
+    Raises
+    ------
+    FileNotFoundError
+        If ``upload_location`` does not exist.
+    """
+    upload_location = Path(upload_location).resolve()
+    if not upload_location.exists():
+        raise FileNotFoundError(f"Upload location {upload_location} does not exist.")
+
+    # Accept either the session directory itself or a file inside it.
+    session_directory = upload_location if upload_location.is_dir() else upload_location.parent
+    session_name = session_directory.name
+    if results_parent is None:
+        results_parent = Path(__file__).resolve().parents[2] / "results"
+    results_directory = Path(results_parent) / session_name
+    results_directory.mkdir(parents=True, exist_ok=True)
+    return results_directory
 
 
 def file_upload(file_path_list, parent_loc, valid_extensions, loc=None):
