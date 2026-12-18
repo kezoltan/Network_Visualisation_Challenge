@@ -22,7 +22,6 @@ from pathlib import Path
 
 import networkx as nx
 
-
 # ==========================================================
 # SETTINGS
 # ==========================================================
@@ -62,7 +61,6 @@ def find_repo_root():
         Path of the repository root, or the current working directory if no
         matching folder is found.
     """
-
     for start in (
         Path(__file__).resolve().parent,
         Path.cwd()
@@ -93,7 +91,6 @@ def load_network(path):
         The loaded network. Depending on the file this is a Graph, DiGraph,
         MultiGraph or MultiDiGraph (all subclasses of ``networkx.Graph``).
     """
-
     return nx.read_graphml(Path(path))
 
 
@@ -120,7 +117,6 @@ def _records(graph, kind):
         edges it yields ``(u, v, attributes)`` tuples, or
         ``(u, v, key, attributes)`` tuples for multigraphs.
     """
-
     if kind == "node":
         return graph.nodes(data=True)
 
@@ -147,7 +143,6 @@ def _defaults(graph, kind):
         Mapping of attribute names to their default values. Empty if the
         graph has no defaults of the requested kind.
     """
-
     return graph.graph.get(f"{kind}_default", {})
 
 
@@ -168,7 +163,6 @@ def _key(value):
     tuple
         Pair ``(type(value), value)``.
     """
-
     return type(value), value
 
 
@@ -187,7 +181,6 @@ def _missing(value):
         True if the value is the internal missing marker, None or a float
         NaN; otherwise False.
     """
-
     return (
         value is _MISSING
         or value is None
@@ -213,7 +206,6 @@ def _numeric(value):
         True if the value is an int or a float but not a bool; otherwise
         False.
     """
-
     return (
         isinstance(value, (int, float))
         and not isinstance(value, bool)
@@ -238,7 +230,6 @@ def _copy_graph(view):
         Independent graph of the same class as ``view``, with node, edge and
         graph-level attributes preserved.
     """
-
     result = view.copy()
 
     # Copy nested graph-level metadata independently.
@@ -285,7 +276,6 @@ def _inspect(graph, kind):
         - ``minimum`` and ``maximum`` (int, float or None): numerical range,
           or None if there are no numerical values.
     """
-
     defaults = _defaults(graph, kind)
 
     if kind == "node":
@@ -375,7 +365,6 @@ def inspect_node_attributes(graph):
         Mapping of attribute names to summary dictionaries, as described in
         ``_inspect``.
     """
-
     return _inspect(graph, "node")
 
 
@@ -394,7 +383,6 @@ def inspect_edge_attributes(graph):
         Mapping of attribute names to summary dictionaries, as described in
         ``_inspect``.
     """
-
     return _inspect(graph, "edge")
 
 
@@ -439,7 +427,6 @@ def filter_nodes_by_degree(
         exceeds ``max_degree``, or if ``degree_type`` is not valid for the
         graph.
     """
-
     # Validate degree thresholds.
     for bound in (min_degree, max_degree):
 
@@ -555,7 +542,6 @@ def _matcher(
         range bound is not a valid number, ``min_value`` exceeds
         ``max_value``, or no matching criteria are supplied.
     """
-
     defaults = _defaults(graph, kind)
 
     # Discover available attributes dynamically.
@@ -602,7 +588,6 @@ def _matcher(
             Set of ``(type, value)`` keys, as produced by ``_key``. Empty if
             ``items`` is None.
         """
-
         if items is None:
             return set()
 
@@ -686,7 +671,6 @@ def _matcher(
         bool
             True if the node or edge should be retained; otherwise False.
         """
-
         value = data.get(
             attribute,
             defaults.get(attribute, _MISSING)
@@ -776,7 +760,6 @@ def filter_nodes_by_attribute(
         If the attribute is unavailable or the criteria are invalid
         (propagated from ``_matcher``).
     """
-
     matches = _matcher(
         graph,
         "node",
@@ -838,7 +821,6 @@ def filter_nodes_by_type(
         If the attribute is unavailable or the criteria are invalid
         (propagated from ``_matcher``).
     """
-
     return filter_nodes_by_attribute(
         graph,
         type_attribute,
@@ -904,7 +886,6 @@ def filter_edges_by_attribute(
         If the attribute is unavailable or the criteria are invalid
         (propagated from ``_matcher``).
     """
-
     matches = _matcher(
         graph,
         "edge",
@@ -976,7 +957,6 @@ def filter_edges_by_type(
         If the attribute is unavailable or the criteria are invalid
         (propagated from ``_matcher``).
     """
-
     return filter_edges_by_attribute(
         graph,
         type_attribute,
@@ -1026,7 +1006,6 @@ def export_network(
         Any error raised while writing is re-raised after the incomplete
         file has been removed.
     """
-
     output = Path(output_path)
 
     if output.resolve() == Path(input_path).resolve():
@@ -1073,7 +1052,6 @@ def print_summary(original, filtered, criteria):
     None
         The summary table of node and edge counts is printed.
     """
-
     print("\n--- FILTERING RESULTS ---")
 
     print("Criteria:", criteria)
@@ -1125,7 +1103,6 @@ def print_attributes(attributes):
         values, example values and numerical range of each attribute are
         printed.
     """
-
     if not attributes:
         print("No available attributes.")
 
@@ -1176,7 +1153,6 @@ def _bound(prompt, convert):
     int or float or None
         The converted value, or None if the user left the entry blank.
     """
-
     text = input(prompt).strip()
 
     return convert(text) if text else None
@@ -1213,7 +1189,6 @@ def _choose_attribute(graph, kind):
         missing-value policy, the filtering mode or the value selection
         entered by the user is invalid, or if no selectable values exist.
     """
-
     attributes = _inspect(graph, kind)
 
     if not attributes:
@@ -1468,7 +1443,6 @@ def main():
         The original network when ``--inspect`` is used; otherwise the
         network as filtered when the user exits the menu.
     """
-
     root = find_repo_root()
 
     parser = argparse.ArgumentParser(
