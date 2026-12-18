@@ -24,23 +24,30 @@ from src.network_analysis.visualise import (
 )
 from src.network_filtering.network_filters import main as run_network_filtering
 
-INPUT_FILE = REPO_ROOT / "data/example_MASLD_network/MASLD_directed_demo_subgraph.graphml"
+INPUT_FILE = REPO_ROOT / "data/example_MASLD_network/MASLD_directed_network.graphml"
 UPLOAD_PARENT = REPO_ROOT / "data/user_input"
 valid_extensions = {".graphml": nx.read_graphml, ".gml": nx.read_gml, ".gexf": nx.read_gexf,}
 
 if __name__ == "__main__":
     session_dir = file_upload(file_path_list=[INPUT_FILE], parent_loc=UPLOAD_PARENT, valid_extensions=valid_extensions)
-
+    print(f"New session started, file uploaded... Directory: {session_dir}")
     results_dir = create_results_folder(session_dir)
+
     graph_file = next(path for path in session_dir.iterdir() if path.is_file())
     graph = retrieve_networkx_object(graph_file, valid_extensions)
+
+    print("Be aware that visualisation for networks with 100 nodes or more is likely to look poor.")
 
     # Melina's Code
     filtered_graph = run_network_filtering(
         graph=graph,
         graph_file=graph_file,
-        results_dir=results_dir
-    )
+        results_dir=results_dir)
+
+    # (For now) update the graph -- one loop only
+
+    graph = filtered_graph
+    print("Beginning analysis and visualisation of filtered network...")
 
     #Katie's code
 

@@ -14,7 +14,6 @@ Supports:
 - Optional GraphML export
 """
 
-import argparse
 import math
 from collections import Counter
 from copy import deepcopy
@@ -1422,125 +1421,35 @@ def _choose_attribute(graph, kind):
 # ==========================================================
 
 
-def main(graph=None, graph_file=None, results_dir=None):
+def main(graph, graph_file, results_dir):
     """
-    Run the interactive network filtering program.
+    Interactively filter a supplied NetworkX graph.
 
-    The repository root is located and the command-line arguments (an
-    optional GraphML file path and the ``--inspect`` flag) are read. The
-    network is then loaded and either its attributes are displayed
-    (``--inspect``) or an interactive menu is shown for filtering by degree,
-    node attributes or edge attributes, resetting the filters, exporting the
-    result and inspecting attributes.
+    The graph is copied, then a menu allows sequential filtering by degree,
+    node attributes or edge attributes. The source path and results directory
+    are supplied by the caller; this function does not prompt for a file path.
 
     Parameters
     ----------
-    None
+    graph : networkx.Graph
+        Network to filter. The input object is not modified.
+    graph_file : str or pathlib.Path
+        Path of the source file, used for display and export protection.
+    results_dir : str or pathlib.Path
+        Directory in which filtered GraphML exports are saved.
 
     Returns
     -------
     networkx.Graph
-        The original network when ``--inspect`` is used; otherwise the
-        network as filtered when the user exits the menu.
+        Filtered graph, or the supplied graph if no filters were applied.
     """
-    root = find_repo_root()
-
-    parser = argparse.ArgumentParser(
-        description=__doc__
-    )
-
-    parser.add_argument(
-        "path",
-        nargs="?",
-        type=Path,
-        help="Any compatible GraphML file path"
-    )
-
-    parser.add_argument(
-        "--inspect",
-        action="store_true",
-        help="Inspect attributes without applying filters"
-    )
-
-    args = parser.parse_args()
-
-    path = args.path
-
-    # Use the existing example path unless another is supplied.
-    if path is None:
-
-        default_path = root / INPUT_RELATIVE
-
-        if args.inspect:
-            path = default_path
-
-        else:
-
-            entered_path = input(
-                f"GraphML file path [{default_path}]: "
-            ).strip()
-
-            path = Path(
-                entered_path.strip('"') or default_path
-            )
-
     
-    if graph is None:
-
-        # Standalone execution.
-        root = find_repo_root()
-
-        parser = argparse.ArgumentParser(
-            description=__doc__
-        )
-
-        parser.add_argument(
-            "path",
-            nargs="?",
-            type=Path,
-            help="Any compatible GraphML file path"
-        )
-
-        parser.add_argument(
-            "--inspect",
-            action="store_true",
-            help="Inspect attributes without applying filters"
-        )
-
-        args = parser.parse_args()
-        inspect_only = args.inspect
-
-        path = args.path
-
-        if path is None:
-
-            default_path = root / INPUT_RELATIVE
-
-            if inspect_only:
-                path = default_path
-
-            else:
-
-                entered_path = input(
-                    f"GraphML file path [{default_path}]: "
-                ).strip()
-
-                path = Path(
-                    entered_path.strip('"') or default_path
-                )
-
-        original = load_network(path)
-
-        if results_dir is None:
-            results_dir = root / "results"
-
-    else:
-
-        # Integrated execution from the team's main.py.
-        original = _copy_graph(graph)
-        path = Path(graph_file)
-        results_dir = Path(results_dir)
-        inspect_only = False
+    # Assume that we receive a networkx object from main
+    # Remove the request for file path - likely not needed, main.py manages that
+    
+    original = _copy_graph(graph)
+    path = Path(graph_file)
+    results_dir = Path(results_dir)
 
 
     current = original
@@ -1552,23 +1461,6 @@ def main(graph=None, graph_file=None, results_dir=None):
     print("Number of edges:", original.number_of_edges())
     print("Directed:", original.is_directed())
     print("Multigraph:", original.is_multigraph())
-
-     # Inspection-only mode.
-    if inspect_only:
-
-        print("\n--- NODE ATTRIBUTES ---")
-
-        print_attributes(
-            inspect_node_attributes(original)
-        )
-
-        print("\n--- EDGE ATTRIBUTES ---")
-
-        print_attributes(
-            inspect_edge_attributes(original)
-        )
-
-        return original
 
     # Interactive filtering menu.
     while True:
@@ -1810,24 +1702,3 @@ def main(graph=None, graph_file=None, results_dir=None):
     return current
 
 
-# ==========================================================
-# ENTRY POINT
-# ==========================================================
-
-if __name__ == "__main__":
-
-    try:
-
-        main()
-
-    except (EOFError, KeyboardInterrupt):
-
-        print("\nCancelled.")
-
-    except (
-        OSError,
-        ValueError,
-        nx.NetworkXException
-    ) as exc:
-
-        print("Error:", exc)
