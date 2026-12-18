@@ -25,6 +25,8 @@ Introduction
    :caption: Contents:
 
    api/file-management
+   api/network-analysis
+   api/application
 
    
 
