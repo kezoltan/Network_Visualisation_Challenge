@@ -34,6 +34,12 @@ if __name__ == "__main__":
     graph_file = next(path for path in session_dir.iterdir() if path.is_file())
     graph = retrieve_networkx_object(graph_file, VALID_EXTENSIONS)
 
+    # Melina's Code
+
+    
+    
+    # Katie's code:
+
     pagerank = centrality(graph, metric="pagerank", alpha=0.85)
     centrality_results = {"Total degree centrality (in + out)": centrality(graph, metric="degree"), "Betweenness centrality": centrality(graph, metric="betweenness", weight="weight"), "PageRank": pagerank}
     undirected_graph = graph.to_undirected()
