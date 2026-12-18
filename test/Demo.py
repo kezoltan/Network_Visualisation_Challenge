@@ -1,17 +1,24 @@
-from src.file_manager.pipeline import run_pipeline
+"""Demonstrate network retrieval and validated GraphML conversion."""
+
+from pathlib import Path
+
+from src.file_manager.retrieve_network import convert_to_graphml
+
+# Locate the project directory.
+project_folder = Path(__file__).resolve().parents[1]
 
 # Define the original network file.
-source = "data/example_MASLD_network/MASLD_directed_network.graphml"
+source = project_folder / "data" / "example_MASLD_network" / "MASLD_directed_network.graphml"
 
-# Run the conversion pipeline.
-result = run_pipeline(
+# Define the generated output file.
+output = project_folder / "results" / "demo_directed.graphml"
+
+# Convert the network and replace any previous demonstration output.
+graph = convert_to_graphml(
     source,
-    graphml_path="results/demo_directed.graphml",
-    sbml_path="results/demo_directed.sbml",
+    output,
+    overwrite=True,
 )
-
-# Retrieve the NetworkX graph.
-graph = result["graph"]
 
 # Display the network summary.
 print("\n=== NETWORK SUMMARY ===")
@@ -20,11 +27,11 @@ print("Edges:", graph.number_of_edges())
 print("Directed:", graph.is_directed())
 print("Multigraph:", graph.is_multigraph())
 
-# Display an example node and its metadata.
+# Display example node metadata.
 print("\n=== EXAMPLE NODE ===")
 print(next(iter(graph.nodes(data=True))))
 
-# Display an example edge and its metadata.
+# Display example edge metadata.
 print("\n=== EXAMPLE EDGE ===")
 print(next(iter(graph.edges(data=True))))
 

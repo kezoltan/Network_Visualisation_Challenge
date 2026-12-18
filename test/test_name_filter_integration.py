@@ -7,8 +7,12 @@ The graph is supplied by the caller, allowing validation
 after loading through the existing project pipeline.
 """
 
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
 import networkx as nx
 
+from src.file_manager.pipeline import run_pipeline
 from src.file_manager.retrieve_network import retrieve_network
 from src.node_filter import (
     filter_by_node_names,
@@ -107,22 +111,39 @@ def validate_name_filtering(graph, name_attribute="name"):
 
 
 def test_name_filter_integration():
-    """Validate filtering on the prepared network.
+    """Validate network conversion and node-name filtering together.
 
-    Loads the GraphML network previously exported by
-    the team's conversion pipeline.
+    Notes
+    -----
+    The original example network is converted into GraphML within a
+    temporary directory.
 
-    Returns
-    -------
-    None
-        Assertions confirm that all filtering integrity
-        checks pass.
+    The converted network is retrieved and passed to the existing
+    filtering validation function.
+
+    Temporary files are automatically removed when the test finishes,
+    including when an assertion fails.
     """
-    graph = retrieve_network("results/demo_directed.graphml")
+    project_folder = Path(__file__).resolve().parents[1]
 
-    checks = validate_name_filtering(graph)
+    source = project_folder / "data" / "example_MASLD_network" / "MASLD_directed_network.graphml"
 
-    for name, passed in checks.items():
-        print(f"{name}: {'PASS' if passed else 'FAIL'}")
+    with TemporaryDirectory() as temporary_folder:
+        output = Path(temporary_folder) / "test_network.graphml"
 
-    assert all(checks.values()), checks
+        # Prepare and validate the network.
+        run_pipeline(
+            source,
+            graphml_path=output,
+        )
+
+        # Retrieve the converted network.
+        graph = retrieve_network(output)
+
+        # Validate Laura's filtering functions.
+        checks = validate_name_filtering(graph)
+
+        for name, passed in checks.items():
+            print(f"{name}: {'PASS' if passed else 'FAIL'}")
+
+        assert all(checks.values()), checks
