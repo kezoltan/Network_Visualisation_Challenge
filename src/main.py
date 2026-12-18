@@ -22,6 +22,7 @@ from src.network_analysis.visualise import (
     plot_multiple_paths,
     plot_node_metric_panels,
 )
+from src.network_filtering.network_filters import main as run_network_filtering
 
 INPUT_FILE = REPO_ROOT / "data/example_MASLD_network/MASLD_directed_demo_subgraph.graphml"
 UPLOAD_PARENT = REPO_ROOT / "data/user_input"
@@ -35,10 +36,13 @@ if __name__ == "__main__":
     graph = retrieve_networkx_object(graph_file, valid_extensions)
 
     # Melina's Code
+    filtered_graph = run_network_filtering(
+        graph=graph,
+        graph_file=graph_file,
+        results_dir=results_dir
+    )
 
-    
-    
-    # Katie's code:
+    #Katie's code
 
     pagerank = centrality(graph, metric="pagerank", alpha=0.85)
     centrality_results = {"Total degree centrality (in + out)": centrality(graph, metric="degree"), "Betweenness centrality": centrality(graph, metric="betweenness", weight="weight"), "PageRank": pagerank}
