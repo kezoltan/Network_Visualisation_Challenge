@@ -25,14 +25,14 @@ from src.network_analysis.visualise import (
 
 INPUT_FILE = REPO_ROOT / "data/example_MASLD_network/MASLD_directed_demo_subgraph.graphml"
 UPLOAD_PARENT = REPO_ROOT / "data/user_input"
-VALID_EXTENSIONS = {".graphml": nx.read_graphml, ".gml": nx.read_gml, ".gexf": nx.read_gexf,}
+valid_extensions = {".graphml": nx.read_graphml, ".gml": nx.read_gml, ".gexf": nx.read_gexf,}
 
 if __name__ == "__main__":
-    session_dir = file_upload(file_path_list=[INPUT_FILE], parent_loc=UPLOAD_PARENT, valid_extensions=VALID_EXTENSIONS)
+    session_dir = file_upload(file_path_list=[INPUT_FILE], parent_loc=UPLOAD_PARENT, valid_extensions=valid_extensions)
 
     results_dir = create_results_folder(session_dir)
     graph_file = next(path for path in session_dir.iterdir() if path.is_file())
-    graph = retrieve_networkx_object(graph_file, VALID_EXTENSIONS)
+    graph = retrieve_networkx_object(graph_file, valid_extensions)
 
     # Melina's Code
 
