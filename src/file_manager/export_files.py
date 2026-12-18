@@ -71,7 +71,7 @@ def run_pipeline(input_path, *, valid_extensions, graphml_path=None, sbml_path=N
             raise FileExistsError(path)
 
     if graphml is not None:
-        graph = convert_to_graphml(source, graphml)
+        graph = convert_to_graphml(source, graphml, valid_extensions)
     else:
         graph = retrieve_network(source, valid_extensions)
 

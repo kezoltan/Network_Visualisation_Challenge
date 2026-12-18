@@ -50,7 +50,14 @@ from src.file_manager.graphml_manager.validate_graphml import validate_graphml
 #     raise ValueError(f"Unsupported network file format: {suffix}")
 
 
-def convert_to_graphml(file_path, output_path, *, overwrite=False, verbose=True):
+def convert_to_graphml(
+    file_path,
+    output_path,
+    valid_extensions=None,
+    *,
+    overwrite=False,
+    verbose=True,
+):
     """Read a network, export GraphML and verify the exported graph.
 
     Parameters
@@ -59,6 +66,10 @@ def convert_to_graphml(file_path, output_path, *, overwrite=False, verbose=True)
         Original network file; never overwritten by this function.
     output_path : str or pathlib.Path
         Destination with a .graphml extension.
+    valid_extensions : dict, optional
+        Supported file suffixes mapped to NetworkX readers. Pass the mapping
+        from ``main`` when available. Defaults to standard GraphML, GML and
+        GEXF readers for direct use.
     overwrite : bool, optional
         Allow replacement of an existing destination (default False).
     verbose : bool, optional
@@ -90,7 +101,13 @@ def convert_to_graphml(file_path, output_path, *, overwrite=False, verbose=True)
         raise ValueError("Output must differ from input.")
     if output.exists() and not overwrite:
         raise FileExistsError(output)
-    graph = retrieve_network(source)
+    if valid_extensions is None:
+        valid_extensions = {
+            ".graphml": nx.read_graphml,
+            ".gml": nx.read_gml,
+            ".gexf": nx.read_gexf,
+        }
+    graph = retrieve_network(source, valid_extensions)
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=output.parent) as folder:
         temporary = Path(folder) / "network.graphml"
