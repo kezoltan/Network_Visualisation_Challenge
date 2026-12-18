@@ -1,4 +1,4 @@
-
+"""Determine one (or multiple) shortest paths between a node pair."""
 
 from itertools import combinations, pairwise, permutations
 
@@ -32,11 +32,13 @@ def shortest_paths(G, nodes=None, metric="dijkstra", *, induced=False, pairs=Non
         Edge cost attribute or NetworkX-compatible cost function.
     all_ties : bool, default=False
         Return all equally short simple paths instead of one.
+
     Returns
     -------
     dict
         Pair-keyed records with length and paths. Each path contains
         ordered nodes and edges. Unreachable pairs have length None.
+
     Notes
     -----
     Pairwise computation and enumeration of tied paths can be expensive. Weights are costs, not strengths.

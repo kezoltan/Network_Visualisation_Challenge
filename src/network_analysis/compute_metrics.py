@@ -34,6 +34,7 @@ def centrality(G, nodes=None, metric="betweenness", *, induced=False, **kwargs):
         One of: degree, in_degree, out_degree, betweenness, closeness, eigenvector, katz, harmonic, pagerank, subgraph, current_flow_betweenness, current_flow_closeness, percolation, load, laplacian, reaching.
     **kwargs : dict
         Arguments forwarded to the selected NetworkX algorithm.
+
     Returns
     -------
     dict
@@ -66,6 +67,7 @@ def network_structure(G, nodes=None, metric="density", *, induced=False, **kwarg
         Select a global statistic from the options in this function.
     **kwargs : dict
         Algorithm-specific arguments.
+
     Returns
     -------
     object
@@ -97,6 +99,7 @@ def clustering(G, nodes=None, metric="local", *, induced=False, **kwargs):
         One of: local, weighted, triangles, square.
     **kwargs : dict
         Arguments forwarded to the selected NetworkX algorithm.
+
     Returns
     -------
     dict
@@ -127,6 +130,7 @@ def degrees(G, nodes=None, metric="degree", *, induced=False, **kwargs):
         One of: degree, in_degree, out_degree, strength, average_neighbor_degree.
     **kwargs : dict
         Arguments forwarded to the selected NetworkX algorithm.
+
     Returns
     -------
     dict
@@ -158,6 +162,7 @@ def edge_metrics(G, nodes=None, metric="betweenness", *, induced=False, **kwargs
         Edge metric to compute.
     **kwargs : dict
         Arguments forwarded to the algorithm.
+
     Returns
     -------
     dict
