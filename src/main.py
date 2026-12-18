@@ -5,6 +5,12 @@ from pathlib import Path
 
 import networkx as nx
 
+# Add the repository root before importing the local ``src`` package. This
+# supports both ``python src/main.py`` and ``python -m src.main``.
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
 from src.file_manager.get_networkx import retrieve_networkx_object
 from src.file_manager.upload_files import create_results_folder, file_upload
 from src.network_analysis.community_algorithms import communities
@@ -16,10 +22,6 @@ from src.network_analysis.visualise import (
     plot_multiple_paths,
     plot_node_metric_panels,
 )
-
-REPO_ROOT = Path(__file__).resolve().parent.parent
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
 
 INPUT_FILE = REPO_ROOT / "data/example_MASLD_network/MASLD_directed_demo_subgraph.graphml"
 UPLOAD_PARENT = REPO_ROOT / "data/user_input"

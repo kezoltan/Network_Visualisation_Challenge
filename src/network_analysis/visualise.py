@@ -6,8 +6,8 @@ Refer to in future updates.
 
 from __future__ import annotations
 
+from itertools import cycle, pairwise
 from pathlib import Path
-from itertools import cycle
 
 import matplotlib.pyplot as plt
 import networkx as nx
@@ -84,7 +84,7 @@ def plot_network_metrics(
     if node_values is not None and not path and communities is None:
         fig.colorbar(nodes, ax=ax, label="Metric value", shrink=0.75)
     if path:
-        path_edges = list(zip(path, path[1:]))
+        path_edges = list(pairwise(path))
         nx.draw_networkx_edges(view, positions, edgelist=path_edges, edge_color="#e4572e",
                                width=2.5, arrows=view.is_directed(), ax=ax)
         nx.draw_networkx_nodes(view, positions, nodelist=list(path_nodes), node_size=260,
@@ -246,7 +246,7 @@ def plot_multiple_paths(graph, paths, output_path, *, labels=True, seed=7):
 
     for index, (name, path) in enumerate(paths.items()):
         color = palette[index % len(palette)]
-        path_edges = list(zip(path, path[1:]))
+        path_edges = list(pairwise(path))
         nx.draw_networkx_edges(
             graph, positions, edgelist=path_edges, edge_color=color,
             width=4, arrows=graph.is_directed(), connectionstyle=f"arc3,rad={0.14 if index == 0 else -0.14}",

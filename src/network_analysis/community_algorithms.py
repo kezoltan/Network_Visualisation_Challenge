@@ -11,11 +11,12 @@ far selected nodes are from one source, or what their source-centred subgraph
 looks like.
 """
 from __future__ import annotations
+
 from typing import Any
 
 import networkx as nx
 
-from ._shared_functions import select, dispatch
+from ._shared_functions import dispatch, select
 
 
 def communities(

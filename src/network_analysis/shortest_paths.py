@@ -1,10 +1,10 @@
 
 
-from itertools import combinations, permutations
+from itertools import combinations, pairwise, permutations
 
 import networkx as nx
 
-from ._shared_functions import select, dispatch
+from ._shared_functions import dispatch, select
 
 
 def shortest_paths(G, nodes=None, metric="dijkstra", *, induced=False, pairs=None, weight=None, all_ties=False):
@@ -57,7 +57,7 @@ def shortest_paths(G, nodes=None, metric="dijkstra", *, induced=False, pairs=Non
             paths = (nx.all_shortest_paths(H, u, v, weight=weight, method=metric)
                      if all_ties else [nx.shortest_path(H, u, v, weight=weight, method=metric)])
             result[u, v] = {"length": length, "paths": [
-                {"nodes": path, "edges": list(zip(path, path[1:]))} for path in paths]}
+                {"nodes": path, "edges": list(pairwise(path))} for path in paths]}
         except nx.NetworkXNoPath:
             result[u, v] = {"length": None, "paths": []}
     return result
