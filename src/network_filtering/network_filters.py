@@ -1443,7 +1443,6 @@ def main(graph, graph_file, results_dir):
     networkx.Graph
         Filtered graph, or the supplied graph if no filters were applied.
     """
-    
     # Assume that we receive a networkx object from main
     # Remove the request for file path - likely not needed, main.py manages that
     
