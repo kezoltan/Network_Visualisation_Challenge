@@ -29,7 +29,7 @@ import networkx as nx
 REPO_NAME = "Network_Visualisation_Challenge"
 
 INPUT_RELATIVE = Path(
-    "data/user_input/example_MASLD_network/"
+    "data/example_MASLD_network/"
     "MASLD_directed_network.graphml"
 )
 
@@ -1422,7 +1422,7 @@ def _choose_attribute(graph, kind):
 # ==========================================================
 
 
-def main():
+def main(graph=None, graph_file=None, results_dir=None):
     """
     Run the interactive network filtering program.
 
@@ -1484,8 +1484,64 @@ def main():
                 entered_path.strip('"') or default_path
             )
 
-    # Load the original network.
-    original = load_network(path)
+    
+    if graph is None:
+
+        # Standalone execution.
+        root = find_repo_root()
+
+        parser = argparse.ArgumentParser(
+            description=__doc__
+        )
+
+        parser.add_argument(
+            "path",
+            nargs="?",
+            type=Path,
+            help="Any compatible GraphML file path"
+        )
+
+        parser.add_argument(
+            "--inspect",
+            action="store_true",
+            help="Inspect attributes without applying filters"
+        )
+
+        args = parser.parse_args()
+        inspect_only = args.inspect
+
+        path = args.path
+
+        if path is None:
+
+            default_path = root / INPUT_RELATIVE
+
+            if inspect_only:
+                path = default_path
+
+            else:
+
+                entered_path = input(
+                    f"GraphML file path [{default_path}]: "
+                ).strip()
+
+                path = Path(
+                    entered_path.strip('"') or default_path
+                )
+
+        original = load_network(path)
+
+        if results_dir is None:
+            results_dir = root / "results"
+
+    else:
+
+        # Integrated execution from the team's main.py.
+        original = _copy_graph(graph)
+        path = Path(graph_file)
+        results_dir = Path(results_dir)
+        inspect_only = False
+
 
     current = original
     history = []
@@ -1497,8 +1553,8 @@ def main():
     print("Directed:", original.is_directed())
     print("Multigraph:", original.is_multigraph())
 
-    # Inspection-only mode.
-    if args.inspect:
+     # Inspection-only mode.
+    if inspect_only:
 
         print("\n--- NODE ATTRIBUTES ---")
 
@@ -1684,8 +1740,7 @@ def main():
 
             elif choice == "5":
 
-                # Create the results folder in the repository root.
-                results_dir = root / "results"
+                # Use the supplied results directory.
                 results_dir.mkdir(parents=True, exist_ok=True)
 
                 # Set the default output filename.
