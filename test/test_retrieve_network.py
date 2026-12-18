@@ -1,6 +1,5 @@
 """Test supported network readers and validated GraphML conversion."""
 
-from email import header
 from pathlib import Path
 
 import networkx as nx

@@ -15,7 +15,8 @@ Author(s): KZ
 """
 
 import networkx as nx
-from ._shared_functions import select, dispatch
+
+from ._shared_functions import dispatch, select
 
 
 def centrality(G, nodes=None, metric="betweenness", *, induced=False, **kwargs):
