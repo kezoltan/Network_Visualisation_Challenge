@@ -29,7 +29,7 @@ import networkx as nx
 REPO_NAME = "Network_Visualisation_Challenge"
 
 INPUT_RELATIVE = Path(
-    "data/user_input/example_MASLD_network/"
+    "data/example_MASLD_network/"
     "MASLD_directed_network.graphml"
 )
 
